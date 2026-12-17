@@ -1,5 +1,5 @@
 """Generate original 8-bit dialogue voice blips (WAV, 44.1 kHz mono 16-bit).
-Usage: python3 tools/make_blips.py assets/audio/sfx
+Usage: python3 tools/make_blips.py public/assets/audio/sfx
 """
 import sys, wave, numpy as np
 SR = 44100
