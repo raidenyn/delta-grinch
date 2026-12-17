@@ -181,7 +181,7 @@ Order inside a MERCY turn: boss line → dodge wave → math lock appears in the
 she types the answer → result.
 
 ### Math challenges
-The questions, answers, hints and the wrong-answer rules live in their own file:
+The question pools, answers and the wrong-answer rule (one try, wrong = damage, next round) live in their own file:
 [`docs/math-challenges.md`](../../math-challenges.md). The tier rules above decide
 which question slot is used.
 
@@ -370,7 +370,7 @@ keyboard" screen.
 
 ### Must-have
 Title, intro, battle menu, dodge waves (at least 3 patterns), FIGHT bar, Run 1 fake
-death + resurrect, 6 math locks with tier rules, wrong-answer fallback, SPARE,
+death + resurrect, 6 math locks with tier rules and question pools, wrong-answer damage, SPARE,
 both reveals, battle music, text blips, GitHub Pages deploy.
 
 ### Nice-to-have

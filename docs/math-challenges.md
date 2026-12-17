@@ -1,50 +1,88 @@
 # Math Challenges: The Hollow Grinch (EX)
 
 The six math locks the Grinch throws at her in Run 2. Split out of the design doc
-so they can be discussed and tuned separately. Status: **draft, under discussion
-with Raiden.**
+so they can be discussed and tuned separately. Status: **v3, under discussion
+with Raiden.** Level: same as the first version (v1); the harder v2 was reverted.
 
-Context (from the design doc, section 7):
+## How a lock works
 - 6 locks, Q1 to Q6. She types a whole-number answer on the keyboard.
-- Q1 and Q2 are always Tier 1. Q3 to Q6 use the "Calm" or "Boost/EX" version
-  depending on whether she landed a FIGHT hit right before the lock.
-- Tiers: 1 super easy, 2 medium, 3 hard, 4 EX (hardest). Target: average
-  difficulty for a 12-year-old who is strong in math, ~10 minutes for the whole game.
-- In code all of this lives in `src/config.ts` (questions) and `src/logic/answers.ts`
-  (checking and the wrong-answer escalation).
+- Q1 and Q2 are always Tier 1. Q3 to Q6 use the "Calm" tier or the "Boost/EX"
+  tier depending on whether she landed a FIGHT hit right before the lock (tier
+  rules: design doc section 7).
+- Tiers: 1 super easy, 2 medium, 3 hard, 4 EX (hardest).
 
-## Wrong answers **[Claude's call]**
-- Wrong 1: Grinch laughs, one quick 3 s wave, same question again.
-- Wrong 2: Santa gives a hint (written per question below), same question.
-- Wrong 3: the question turns into 3 multiple-choice options.
-She can never be locked out.
+## Wrong answers (rule decided by Raiden, 2026-12-17)
+- **One try per question.** A wrong answer **damages her** and the turn ends; the
+  lock stays shut and the game goes on to the next round (menu).
+- Next time she picks MERCY for that same lock, she gets a **new question** of the
+  tier that applies then (never the same question twice in one playthrough).
+- Damage by tier: Tier 1 → 2 HP, Tier 2 → 3 HP, Tier 3 → 4 HP, Tier 4 → 5 HP
+  (out of 20). If HP hits 0, the normal soul-break rule applies: she restarts the
+  turn with full HP and keeps all opened locks. **[Claude's call]**
+- After a wrong answer the Grinch gloats and reveals the answer ("It was 26, you
+  festive failure!"), so she learns something. **[Claude's call]**
+- **Safety net [Claude's call]:** after 2 wrong answers on the same lock, that
+  lock's next question drops one tier (never below Tier 1). Keeps a stuck run
+  from dragging on.
+- No Santa hints and no multiple-choice fallback any more.
 
-## Question bank (v2, 2026-12-17)
-Level: a **12-year-old who is strong in math**. Tier 1 is quick mental math, not
-counting; Tier 4 is a real puzzle. Answers are whole numbers she types. Hints are
-what Santa says after 2 wrong tries. All answers double-checked.
+## Question pools
+Questions are drawn at random from the pool of the needed tier, without repeats.
+If a pool ever runs out, reuse the least recently shown question.
 
-| Slot | Tier | Question | Answer | Santa's hint |
-|---|---|---|---|---|
-| Q1-A | 1 | I stole 25 sacks with 16 gifts in each. How many gifts? | 400 | "25 × 4 is 100. And 16 is 4 × 4." |
-| Q1-B | 1 | Each reindeer eats 17 carrots a day. How many carrots do 6 reindeer eat? | 102 | "10 × 6, plus 7 × 6." |
-| Q2-A | 1 | 144 candy canes are shared equally by 12 elves. Then each elf eats 5. How many does each elf have left? | 7 | "First share them out, then subtract." |
-| Q2-B | 1 | I wrapped 1000 gifts and lost 3/8 of them in the snow. How many are left? | 625 | "One eighth of 1000 is 125." |
-| Q3-Calm | 2 | A 1600-baht Lego set is 15% off. What is the sale price? | 1360 | "10% is 160, and 5% is half of that." |
-| Q3-Boost | 3 | My sleigh flew 840 km in 3.5 hours. How many km per hour? | 240 | "Double both: 1680 km in 7 hours." |
-| Q4-Calm | 2 | 2³ + 3² × 4 − 10 = ? | 34 | "Powers first, then multiply, then the rest." |
-| Q4-Boost | 3 | Elves and reindeer are in the ratio 5 : 3. There are 96 of them in total. How many elves? | 60 | "5 + 3 = 8 parts. How big is one part?" |
-| Q5-Calm | 3 | 3x − 7 = 2x + 15. What is x? | 22 | "Get all the x's on one side." |
-| Q5-EX | 4 | On Monday I taped 1/3 of the gifts. On Tuesday I taped 1/4 of the gifts that were LEFT. Now 30 gifts are still untaped. How many gifts are there in total? | 60 | "After Monday 2/3 are left. Tuesday takes a quarter of that." |
-| Q6-Calm | 3 | Four gifts weigh 12 kg on average. Three of them weigh 9, 11 and 15 kg. How much does the fourth weigh? | 13 | "An average of 12 for 4 gifts means 48 kg in total." |
-| Q6-EX | 4 | What is the smallest number of gifts that leaves 1 over when packed in bags of 2, 3, 4, 5 or 6, but fits exactly into bags of 7? | 301 | "One less than the answer divides by 60." |
+Pool sizes: Tier 1 × 8, Tier 2 × 6, Tier 3 × 10, Tier 4 × 6 (30 total). The first
+six are the original v1 questions.
 
-Pick A or B for Q1/Q2 at random; Q3–Q6 use Calm or Boost/EX by the tier rules.
+### Tier 1 (super easy)
+| ID | Question | Answer |
+|---|---|---|
+| T1-01 | I stole 7 red gifts and 8 green ones. How many gifts? | 15 |
+| T1-02 | I had 12 candy canes and ate 5. How many are left? | 7 |
+| T1-03 | 6 sacks with 4 gifts each. How many gifts? | 24 |
+| T1-04 | 3 reindeer, each with 9 bells. How many bells? | 27 |
+| T1-05 | 9 elves are guarding the gifts. 7 more arrive. How many elves now? | 16 |
+| T1-06 | Santa baked 20 cookies. I ate 8. How many are left? | 12 |
+| T1-07 | 5 stockings with 6 candies in each. How many candies? | 30 |
+| T1-08 | 8 trees with 7 ornaments each. How many ornaments? | 56 |
 
-Answer check (for the code): Q1-A 25×16=400; Q1-B 17×6=102; Q2-A 144÷12−5=7;
-Q2-B 1000×5/8=625; Q3-Calm 1600×0.85=1360; Q3-Boost 840÷3.5=240; Q4-Calm 8+36−10=34;
-Q4-Boost 96÷8×5=60; Q5-Calm x=22; Q5-EX left = 2/3 × 3/4 = 1/2 of total → 60;
-Q6-Calm 48−35=13; Q6-EX lcm(2..6)=60, 60k+1 divisible by 7 first at k=5 → 301.
+### Tier 2 (medium)
+| ID | Question | Answer |
+|---|---|---|
+| T2-01 | 48 gifts split evenly into 6 sacks. Gifts per sack? | 8 |
+| T2-02 | A candy cane costs 15 baht. How much for 7? | 105 |
+| T2-03 | 63 cookies shared equally by 9 elves. How many each? | 7 |
+| T2-04 | I threw 25 snowballs, then 37 more. How many snowballs? | 62 |
+| T2-05 | 100 lights on the tree, 36 are broken. How many work? | 64 |
+| T2-06 | 8 rows of presents with 9 in each row. How many presents? | 72 |
 
-Typing note: Q4-Calm shows superscripts (2³, 3²); render them in the font or write
-"2 cubed + 3 squared × 4 − 10".
+### Tier 3 (hard)
+| ID | Question | Answer |
+|---|---|---|
+| T3-01 | The sleigh flies 120 km per hour. How far in 2.5 hours? | 300 |
+| T3-02 | 3 × (8 + 4) − 10 = ? | 26 |
+| T3-03 | A Lego set costs 1200 baht. It's 25% off. New price? | 900 |
+| T3-04 | 4 × ? + 6 = 30. What is ? | 6 |
+| T3-05 | Half of my gifts are red, a quarter are green, and the other 10 are blue. How many gifts? | 40 |
+| T3-06 | (20 − 4) ÷ 2 + 5 × 3 = ? | 23 |
+| T3-07 | Each reindeer eats 3 carrots an hour. How many carrots do 9 reindeer eat in 4 hours? | 108 |
+| T3-08 | I have 200 baht and buy 3 toys at 45 baht each. How much change? | 65 |
+| T3-09 | 5 × ? − 8 = 37. What is ? | 9 |
+| T3-10 | 10% of 450, plus 20% of 50 = ? | 55 |
+
+### Tier 4 (EX)
+| ID | Question | Answer |
+|---|---|---|
+| T4-01 | I taped 1/3 of the gifts on Monday and 1/4 of all the gifts on Tuesday. 30 gifts are still untaped. How many gifts in total? | 72 |
+| T4-02 | Three numbers in a row add up to 87. What is the biggest one? | 30 |
+| T4-03 | Two numbers add up to 50. One is 14 more than the other. What is the bigger one? | 32 |
+| T4-04 | An elf is 3 times as old as a reindeer. In 10 years the elf will be twice as old as the reindeer. How old is the elf now? | 30 |
+| T4-05 | The price of a sled went up by 20% and is now 360 baht. What was the old price? | 300 |
+| T4-06 | A gift box has a perimeter of 30 cm. Its length is twice its width. What is its area in cm²? | 50 |
+
+## Answer check (for the code)
+T1: 7+8, 12−5, 6×4, 3×9, 9+7, 20−8, 5×6, 8×7.
+T2: 48÷6, 15×7, 63÷9, 25+37, 100−36, 8×9.
+T3: 120×2.5; 3×12−10; 1200×0.75; (30−6)÷4; red+green = 3/4 so 10 = 1/4 → 40;
+16÷2+15; 3×9×4; 200−135; (37+8)÷5; 45+10.
+T4: left = 1 − 1/3 − 1/4 = 5/12 → 30×12/5 = 72; 28+29+30; (50+14)÷2;
+e=3r, 3r+10 = 2(r+10) → r=10, e=30; 360÷1.2; w+2w = 15 → 5 × 10.
