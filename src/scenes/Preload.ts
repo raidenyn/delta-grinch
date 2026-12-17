@@ -2,6 +2,7 @@ import Phaser from "phaser";
 import { MUSIC_FILES, SFX_KEYS } from "../audio";
 import { debug, type SceneKey } from "../debug";
 import { isTouchOnly } from "../globalKeys";
+import { FONT_UI, HEX, textStyle } from "../ui/theme";
 
 const SHEETS: readonly [string, number, number][] = [
   ["boss_ex_idle", 201, 224],
@@ -40,7 +41,13 @@ export class Preload extends Phaser.Scene {
   preload(): void {
     const bar = this.add.rectangle(120, 240, 0, 12, 0xffffff).setOrigin(0, 0.5);
     this.add.rectangle(320, 240, 404, 18).setStrokeStyle(2, 0xffffff);
-    this.load.on("progress", (p: number) => bar.setSize(400 * p, 12));
+    const label = this.add
+      .text(320, 210, "LOADING 0%", textStyle(12, HEX.white, FONT_UI))
+      .setOrigin(0.5);
+    this.load.on("progress", (p: number) => {
+      bar.setSize(400 * p, 12);
+      label.setText(`LOADING ${String(Math.floor(p * 100))}%`);
+    });
     this.load.setPath("assets/");
     for (const [key, frameWidth, frameHeight] of SHEETS) {
       this.load.spritesheet(key, `img/${key}.png`, { frameWidth, frameHeight });
