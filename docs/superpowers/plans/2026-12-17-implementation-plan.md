@@ -16,9 +16,8 @@ Every milestone ends with:
 5. A "How to check" list in the PR body: what to press, which debug URL to use.
 
 Debug URL params (milestone 2+): `?scene=title|intro|battle|fakedeath|ending`,
-`?run=2&locks=4`, `?god=1`, `?tier=4`. In the preview the same params work via the
-hash-free in-game debug menu (press `D` on the title screen when `DEBUG_ALLOWED`), because
-the artifact link can't carry a query string.
+`?run=2&locks=4`, `?god=1`, `?tier=4`. The same options also work as a hash, e.g.
+`#battle-run2-locks4-god-tier4`, for links that can't carry a query string.
 
 ## File map (target)
 

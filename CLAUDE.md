@@ -19,7 +19,8 @@ tech spec, the tech spec wins.
 - `npm run check`: lint + typecheck + unit tests (must pass before every commit/PR)
 - `npm run build`: production build into `dist/`
 - Debug URL params (only when `DEBUG_ALLOWED` is true in `src/config.ts`):
-  `?scene=title|intro|battle|fakedeath|ending`, `?run=2&locks=4`, `?god=1`, `?tier=4`
+  `?scene=title|intro|battle|fakedeath|ending`, `?run=2&locks=4`, `?god=1`, `?tier=4`,
+  or the hash form `#battle-run2-locks4-god-tier4`
 
 ## Rules
 - TypeScript `strict`. No `any`, no non-null `!` without a reason.

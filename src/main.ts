@@ -4,6 +4,7 @@ import Phaser from "phaser";
 import { Boot } from "./scenes/Boot";
 import { Preload } from "./scenes/Preload";
 import { Title } from "./scenes/Title";
+import { Battle } from "./scenes/Battle";
 
 new Phaser.Game({
   type: Phaser.AUTO,
@@ -14,5 +15,5 @@ new Phaser.Game({
   pixelArt: true,
   roundPixels: true,
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-  scene: [Boot, Preload, Title],
+  scene: [Boot, Preload, Title, Battle],
 });

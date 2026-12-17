@@ -1,6 +1,35 @@
 import Phaser from "phaser";
+import { SFX_KEYS } from "../audio";
+import { debug, type SceneKey } from "../debug";
 
-const SFX = ["menu_move", "menu_select", "blip_grinch"] as const;
+const SHEETS: readonly [string, number, number][] = [
+  ["boss_ex_idle", 201, 224],
+  ["portraits", 88, 88],
+  ["globe_santa", 84, 84],
+  ["lock", 15, 18],
+  ["soul", 13, 16],
+];
+
+const IMAGES = [
+  "title_logo",
+  "battle_bg",
+  "boss_cloak",
+  "globe_broken",
+  "santa_free",
+  "bullet_cane",
+  "bullet_flake",
+  "bullet_gift",
+  "bullet_label",
+  "bullet_ornament",
+] as const;
+
+const SCENE_NAMES: Readonly<Record<SceneKey, string>> = {
+  title: "Title",
+  intro: "Title",
+  battle: "Battle",
+  fakedeath: "Battle",
+  ending: "Battle",
+};
 
 export class Preload extends Phaser.Scene {
   constructor() {
@@ -12,15 +41,15 @@ export class Preload extends Phaser.Scene {
     this.add.rectangle(320, 240, 404, 18).setStrokeStyle(2, 0xffffff);
     this.load.on("progress", (p: number) => bar.setSize(400 * p, 12));
     this.load.setPath("assets/");
-    this.load.image("title_logo", "img/title_logo.png");
-    this.load.spritesheet("boss_ex_idle", "img/boss_ex_idle.png", {
-      frameWidth: 201,
-      frameHeight: 224,
-    });
-    for (const key of SFX) this.load.audio(key, `audio/sfx/${key}.wav`);
+    for (const [key, frameWidth, frameHeight] of SHEETS) {
+      this.load.spritesheet(key, `img/${key}.png`, { frameWidth, frameHeight });
+    }
+    for (const key of IMAGES) this.load.image(key, `img/${key}.png`);
+    for (const key of SFX_KEYS) this.load.audio(key, `audio/sfx/${key}.wav`);
   }
 
   create(): void {
-    this.scene.start("Title");
+    const target = debug().scene;
+    this.scene.start(target ? SCENE_NAMES[target] : "Title");
   }
 }

@@ -6,12 +6,13 @@ export class Title extends Phaser.Scene {
   }
 
   create(): void {
-    this.anims.create({
-      key: "boss_idle",
-      frames: this.anims.generateFrameNumbers("boss_ex_idle"),
-      frameRate: 3,
-      repeat: -1,
-    });
+    if (!this.anims.exists("boss_idle"))
+      this.anims.create({
+        key: "boss_idle",
+        frames: this.anims.generateFrameNumbers("boss_ex_idle"),
+        frameRate: 3,
+        repeat: -1,
+      });
     this.add.sprite(320, 200, "boss_ex_idle").play("boss_idle").setAlpha(0.5);
     this.add.image(320, 90, "title_logo");
     const prompt = this.add
@@ -25,7 +26,12 @@ export class Title extends Phaser.Scene {
       })
       .setOrigin(0.5);
     this.tweens.add({ targets: prompt, alpha: 0.2, duration: 600, yoyo: true, repeat: -1 });
-    this.input.keyboard?.on("keydown-Z", () => this.sound.play("menu_select"));
-    this.input.on("pointerdown", () => this.sound.play("menu_move"));
+    const start = (): void => {
+      this.sound.play("menu_select");
+      this.cameras.main.fadeOut(400);
+      this.cameras.main.once("camerafadeoutcomplete", () => this.scene.start("Battle"));
+    };
+    this.input.keyboard?.once("keydown-Z", start);
+    this.input.keyboard?.once("keydown-ENTER", start);
   }
 }
