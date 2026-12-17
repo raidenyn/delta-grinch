@@ -138,7 +138,7 @@ Effects) with the text prompt given.
 | `heart_grow.wav` | Powerup x3 in a row, each higher | three rising 8-bit heartbeats, each bigger | nice |
 | `music_box.mp3` | — | 6-second slow music box melody, sad but hopeful, Christmas feel | nice |
 
-After exporting: put them in `assets/audio/sfx/`. Keep each under ~50 KB.
+After exporting: put them in `public/assets/audio/sfx/`. Keep each under ~50 KB.
 
 ## E. Checklist by priority
 
