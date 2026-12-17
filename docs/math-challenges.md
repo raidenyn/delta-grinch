@@ -118,8 +118,7 @@ The original v1 questions are T1-01..04, T2-01..02, T3-01..04 and T4-01..02.
 | T4-15 | A square box has an area of 81 cm². What is its perimeter in cm? | 36 |
 
 ## Answer check
-Every answer was computed and checked by a script (`/tmp` generator, results
-pasted above); all answers are positive whole numbers. Worked solutions for the
+Every answer was computed and checked by a script; all answers are positive whole numbers. Worked solutions for the
 Tier 4 puzzles:
 - T4-01: left = 1 − 1/3 − 1/4 = 5/12 → 30 ÷ 5/12 = 72
 - T4-02: 28 + 29 + 30 = 87
