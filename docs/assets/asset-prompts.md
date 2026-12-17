@@ -5,7 +5,7 @@ Google Drive). Sizes and file names match `docs/superpowers/specs/2026-12-17-tec
 
 ## How to get good pixel art out of an image model
 
-1. **Make the boss first.** Then attach that image as a reference to every later
+1. **Make the boss first (A1).** Then attach that image as a reference to every later
    prompt ("same character as the attached image"). Gemini and ChatGPT both
    accept reference images; this keeps everything consistent.
 2. **Ask for a solid magenta background (#FF00FF)**, not black. The boss has dark
@@ -19,77 +19,74 @@ Google Drive). Sizes and file names match `docs/superpowers/specs/2026-12-17-tec
 5. **Animation frames**: ask for "a sprite sheet with N frames side by side, same
    size, same position", or make frame 2 yourself by moving a few pixels.
 
-### Style suffix (paste at the end of every art prompt)
-```
-Retro 16-bit pixel art for a 2D RPG battle, crisp hard-edged pixels, no anti-aliasing, no blur, limited palette of about 16 colors, strong dark outline, front-facing, centered, full body visible, solid flat magenta #FF00FF background, no text, no watermark.
-```
-
-Palette to mention when colors drift: black #000000, white #FFFFFF, emerald
-#00FF66, candy crimson #FF2A55, yellow #FFFF00, Grinch green #5FA83A, cardboard
-brown #B08050, gold #E8B830.
-
----
+All prompts below are **complete**: the style, palette and background are already
+inside each one. Copy the whole block, paste, generate. For prompts that say
+"the attached image", attach the image it names (the boss from A1, or the snowglobe from A4).
 
 ## A. Characters
 
 ### A1. Boss, EX battle form (`boss_ex_idle.png`, 2 frames, ~120×160 each) — MUST
+Generate this one first; it becomes the reference for everything else.
 ```
-A tall, lanky, grinning green furry Christmas villain with long thin arms and fingers, smug glowing yellow eyes and a wide sneaky grin. He wears homemade armor made from cardboard boxes painted red and gold, held together with brown packing tape and shipping labels that say "FRAGILE" and "TO: BKK". A crooked red Santa hat with a white pom-pom. A cracked white bug-like knight mask with two short horns is strapped to his shoulder like a trophy. Green tinsel strands dangle around him. He holds a long candy cane sharpened into a sword. Proud, theatrical pose.
+Retro 16-bit pixel art sprite for a 2D RPG boss battle. A tall, lanky, grinning green furry Christmas villain with long thin arms and long fingers, smug glowing yellow eyes and a wide sneaky grin. He wears homemade armor made from cardboard boxes painted red and gold, held together with brown packing tape and shipping labels that say "FRAGILE" and "TO: BKK". A crooked red Santa hat with a white pom-pom. A cracked white bug-like knight mask with two short horns is strapped to his shoulder like a trophy. Green tinsel strands dangle around him. He holds a long candy cane sharpened into a sword. Proud, theatrical pose. Crisp hard-edged pixels, no anti-aliasing, no blur, limited palette of about 16 colors (Grinch green #5FA83A, cardboard brown #B08050, gold #E8B830, candy crimson #FF2A55, white, black), strong dark outline, front-facing, centered, full body visible, solid flat magenta #FF00FF background, no text other than the labels, no watermark.
 ```
-+ style suffix. For frame 2: "Same character, same pose, chest slightly raised and
-tinsel shifted, for a 2-frame idle breathing animation, side by side."
+
+### A1b. Boss idle frame 2 (same file, second frame) — MUST
+```
+Using the attached image: the exact same character, same pose, same size, same position and same colors, but his chest is raised slightly as if breathing in, and the tinsel strands have swayed a little to the right. This is frame 2 of a 2-frame idle animation. Retro 16-bit pixel art, crisp hard-edged pixels, no anti-aliasing, no blur, same limited palette, strong dark outline, solid flat magenta #FF00FF background, no watermark.
+```
 
 ### A2. Boss, cloaked disguise (`boss_cloak.png`, ~80×100) — nice
 ```
-Same character as the attached image, but hunched and hidden under a long tattered gray hooded cloak. Only two blank white glowing eye holes show in the shadow of the hood, plus a small tuft of green fur and the tip of a crooked red Santa hat poking out. He holds the sharpened candy cane like a small sword. Mysterious and small, a bit cute.
+Using the attached image as the character reference: the same green villain, but hunched and hidden under a long tattered gray hooded cloak. Only two blank white glowing eye holes show in the shadow of the hood, plus a small tuft of green fur and the tip of a crooked red Santa hat poking out. He holds the sharpened candy cane like a small sword. Mysterious, small and a bit cute. Retro 16-bit pixel art sprite for a 2D RPG, crisp hard-edged pixels, no anti-aliasing, no blur, limited palette of about 16 colors, strong dark outline, front-facing, centered, full body visible, solid flat magenta #FF00FF background, no text, no watermark.
 ```
 
 ### A3. Dialogue portraits (`portraits.png`, 4 frames, 48×48 each) — MUST (1 frame minimum)
 ```
-Pixel art character portrait sheet of the same green villain as the attached image, head and shoulders only, 1-bit pure white pixels on pure black, no gray. 4 square portraits in a single row, same size and framing: 1) smug half-lidded grin, 2) panicked, sweating, eyes wide, 3) furious scowl with jagged glitchy edges, 4) embarrassed blushing small smile. Retro RPG dialogue box portrait style, crisp pixels, no text.
+Using the attached image as the character reference: a pixel art portrait sheet of the same green villain, head and shoulders only, in strict 1-bit style: pure white pixels on a pure black background, no gray, no color. Four square portraits in a single horizontal row, identical size and framing: 1) smug half-lidded grin, 2) panicked and sweating with wide eyes, 3) furious scowl with jagged glitchy edges, 4) embarrassed small smile with blush lines. Retro RPG dialogue box portrait style, crisp hard-edged pixels, no anti-aliasing, no text, no watermark.
 ```
-(For this one black background is fine; it's white-on-black by design.)
 
 ### A4. Santa in snowglobe (`globe_santa.png`, 2 frames, ~64×80) — MUST
 ```
-A floating glass snowglobe on a small gold base, with a tiny grumpy Santa Claus trapped inside, arms crossed, cheeks puffed. Little snowflakes inside the glass. A small hanging tag under the globe that reads "BKK". Frame 2: same, but Santa is knocking on the glass with his fist. Two frames side by side, same size.
+Retro 16-bit pixel art game prop, two frames side by side with identical size and position. A floating glass snowglobe on a small gold base, with a tiny grumpy Santa Claus trapped inside, little snowflakes inside the glass, and a small hanging tag under the globe that reads "BKK". Frame 1: Santa with arms crossed and puffed-out cheeks. Frame 2: the same, but Santa is knocking on the glass with his fist. Crisp hard-edged pixels, no anti-aliasing, no blur, limited palette of about 16 colors (red, white, gold #E8B830, light blue glass highlights, black outline), strong dark outline, front-facing, centered, solid flat magenta #FF00FF background, no other text, no watermark.
 ```
 
 ### A5. Broken snowglobe (`globe_broken.png`, ~64×80) — nice
 ```
-Same snowglobe as the attached image, shattered: glass shards flying outward, base empty, a burst of snow and sparkles. No Santa inside.
+Using the attached snowglobe image as reference: the same snowglobe on its gold base, now shattered, with glass shards flying outward, an empty base, and a burst of snow and sparkles. No Santa inside. Retro 16-bit pixel art game prop, crisp hard-edged pixels, no anti-aliasing, no blur, limited palette of about 16 colors, strong dark outline, centered, solid flat magenta #FF00FF background, no text, no watermark.
 ```
 
 ### A6. Free Santa (`santa_free.png`, ~40×48) — nice
 ```
-The same tiny Santa from the attached image, now free and happy, jumping with both arms up, rosy cheeks, big smile.
+Using the attached snowglobe image as reference for the character: the same tiny Santa Claus, now free and happy, jumping with both arms up, rosy cheeks and a big smile. Retro 16-bit pixel art sprite for a 2D RPG, crisp hard-edged pixels, no anti-aliasing, no blur, limited palette of about 16 colors, strong dark outline, front-facing, centered, full body visible, solid flat magenta #FF00FF background, no text, no watermark.
 ```
 
 ## B. Battle pieces
 
 ### B1. Player soul (`soul.png`, 2 frames, 16×16) — MUST
 ```
-A tiny glossy red Christmas ornament ball with a small gold cap, simple and iconic, drawn as a 16 by 16 pixel game icon. Frame 2: the same ornament flashing white. Two frames side by side.
+A tiny game icon of a glossy red Christmas ornament ball with a small gold cap, simple and iconic, designed to be read at 16 by 16 pixels. Two frames side by side with identical size and position: frame 1 red (#FF2A55) with a white shine dot, frame 2 the same ornament flashing pure white. Retro pixel art, crisp hard-edged pixels, no anti-aliasing, no blur, strong dark outline, centered, solid flat magenta #FF00FF background, no text, no watermark.
 ```
-(Or draw it by hand: 16×16 is quick in Pixelorama.)
+(At 16×16 it may be quicker to draw it yourself in Pixelorama.)
 
 ### B2. Padlock (`lock.png`, 2 frames, 16×18) — MUST
 ```
-A tiny golden padlock game icon, 16 by 18 pixels. Frame 1 closed, frame 2 open with the shackle popped up and a small sparkle. Two frames side by side.
+A tiny golden padlock game icon, designed to be read at 16 by 18 pixels. Two frames side by side with identical size and position: frame 1 closed, frame 2 open with the shackle popped up and a small white sparkle. Retro pixel art, gold #E8B830 with darker gold shading, crisp hard-edged pixels, no anti-aliasing, no blur, strong dark outline, centered, solid flat magenta #FF00FF background, no text, no watermark.
 ```
 
-### B3. Bullets (one sheet, then cut) — MUST
+### B3. Bullets (one sheet, then cut into 5 files) — MUST
 ```
-Pixel art projectile sprite sheet for a bullet-hell dodging game, 5 objects in a row, each on its own, evenly spaced: 1) a striped red and white candy cane (24x8), 2) a white six-pointed snowflake (12x12), 3) a shiny round Christmas ornament, red with a gold cap (12x12), 4) a small wrapped gift box, green with a red ribbon (16x16), 5) a small brown shipping label tag with "BKK" written on it (20x12). Bold readable shapes, bright colors, crisp pixels.
+Retro pixel art projectile sprite sheet for a bullet-hell dodging game. Five separate objects in one horizontal row, evenly spaced, not touching: 1) a striped red and white candy cane, 2) a white six-pointed snowflake, 3) a shiny round Christmas ornament, red with a gold cap, 4) a small wrapped gift box, green with a red ribbon, 5) a small brown shipping label tag with "BKK" written on it. Bold readable shapes, bright saturated colors, each designed to be read at 8 to 24 pixels. Crisp hard-edged pixels, no anti-aliasing, no blur, strong dark outline, solid flat magenta #FF00FF background, no other text, no watermark.
 ```
-Save as `bullet_cane.png`, `bullet_flake.png`, `bullet_ornament.png`,
-`bullet_gift.png`, `bullet_label.png`.
+Target sizes when cutting: cane 24×8, snowflake 12×12, ornament 12×12, gift
+16×16, label 20×12. Save as `bullet_cane.png`, `bullet_flake.png`,
+`bullet_ornament.png`, `bullet_gift.png`, `bullet_label.png`.
 
 ## C. Screens and props
 
 ### C1. Title logo (`title_logo.png`, ~480×120) — nice (can be plain text)
 ```
-Retro pixel art video game title logo that reads "THE HOLLOW GRINCH EX", chunky pixel letters, white with an emerald green #00FF66 outline and a crimson #FF2A55 drop shadow, a small Santa hat on the letter G, a few pixel snowflakes, solid black background.
+Retro pixel art video game title logo that reads exactly "THE HOLLOW GRINCH EX". Chunky blocky pixel letters, white fill with an emerald green #00FF66 outline and a crimson #FF2A55 drop shadow, a small red Santa hat on top of the letter G, a few white pixel snowflakes around it. Wide horizontal layout, crisp hard-edged pixels, no anti-aliasing, no blur, solid pure black #000000 background, no other text, no watermark.
 ```
 Image models often misspell text; if so, set the title in Press Start 2P in code.
 
@@ -97,16 +94,15 @@ Image models often misspell text; if so, set the title in Press Start 2P in code
 A slowly scrolling perspective grid (emerald + crimson lines) with drifting
 snowflakes. No image needed. If you want an image anyway:
 ```
-Retro 16-bit pixel art battle backdrop, pure black void with glowing emerald green and crimson grid lines receding into perspective toward the horizon, faint floating pixel snowflakes and tiny math symbols (+ − × ÷), minimalist, 640x480.
+Retro 16-bit pixel art battle backdrop for a 2D RPG, 640 by 480, pure black void with glowing emerald green #00FF66 and crimson #FF2A55 grid lines receding into perspective toward the horizon, faint floating white pixel snowflakes and tiny math symbols (plus, minus, times, divide), minimalist, crisp hard-edged pixels, no anti-aliasing, no characters, no text, no watermark.
 ```
 
 ### C3. Ransom note with QR (printed, not in the game) — MUST
-Make in Canva / Google Docs, or ask an image model for the frame only:
 ```
-A crumpled paper ransom note design, letters cut out from magazines and glued crooked, green fingerprints and a smudge of tinsel, a bold red "PROPERTY OF THE HOLLOW GRINCH" stamp in a corner, an empty white square in the middle for a QR code, printable, A5 portrait.
+A printable A5 portrait ransom note design on crumpled off-white paper. Letters cut out from colorful magazines and glued crooked spell: "UH OH. SOMEONE HIJACKED THE TREE. SCAN TO CONFRONT THE THIEF." Green fingerprints and a smudge of green tinsel on the paper, a bold red rubber stamp in the bottom corner reading "PROPERTY OF THE HOLLOW GRINCH". In the center, an empty plain white square with a thin black border, left blank for a QR code. Playful, funny, kid-friendly, flat top-down view, no watermark.
 ```
-Text to put on it: "Uh oh. Someone hijacked the tree. Scan to confront the thief."
-plus the short URL under the QR and "Best played on a laptop."
+Then paste the QR into the white square (Canva or Google Docs), and add the short
+URL under it and "Best played on a laptop."
 
 ---
 
