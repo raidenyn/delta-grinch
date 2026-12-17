@@ -95,17 +95,17 @@ The original v1 questions are T1-01..04, T2-01..02, T3-01..04 and T4-01..02.
 | T3-17 | What is 3/4 of 96? | 72 |
 | T3-18 | 100 − 7 × 8 + 6 = ? | 50 |
 | T3-19 | I buy 4 gifts at 125 baht each and pay with 1000 baht. How much change? | 500 |
-| T3-20 | A rectangle box is 12 cm long and 7 cm wide. What is its perimeter in cm? | 38 |
+| T3-20 | A box lid is a rectangle, 12 cm long and 7 cm wide. What is its perimeter in cm? | 38 |
 
 ### Tier 4 (EX)
 | ID | Question | Answer |
 |---|---|---|
 | T4-01 | I taped 1/3 of the gifts on Monday and 1/4 of all the gifts on Tuesday. 30 gifts are still untaped. How many gifts in total? | 72 |
-| T4-02 | Three numbers in a row add up to 87. What is the biggest one? | 30 |
+| T4-02 | Three whole numbers in a row (like 4, 5, 6) add up to 87. What is the biggest one? | 30 |
 | T4-03 | Two numbers add up to 50. One is 14 more than the other. What is the bigger one? | 32 |
 | T4-04 | An elf is 3 times as old as a reindeer. In 10 years the elf will be twice as old as the reindeer. How old is the elf now? | 30 |
 | T4-05 | The price of a sled went up by 20% and is now 360 baht. What was the old price? | 300 |
-| T4-06 | A gift box has a perimeter of 30 cm. Its length is twice its width. What is its area in cm²? | 50 |
+| T4-06 | A gift box lid is a rectangle with a perimeter of 30 cm. Its length is twice its width. What is its area in cm²? | 50 |
 | T4-07 | I think of a number, double it, add 6, and get 50. What is my number? | 22 |
 | T4-08 | Elves and reindeer: 30 heads and 90 legs in total. Elves have 2 legs, reindeer 4. How many reindeer? | 15 |
 | T4-09 | A sleigh flies 60 km in 20 minutes. How many km in 2 hours at the same speed? | 360 |
@@ -114,7 +114,7 @@ The original v1 questions are T1-01..04, T2-01..02, T3-01..04 and T4-01..02.
 | T4-12 | Candy canes cost 3 for 20 baht. How much do 15 candy canes cost? | 100 |
 | T4-13 | Santa is 4 times as old as his elf helper. Together they are 125 years old. How old is Santa? | 100 |
 | T4-14 | I sell gifts: 2/5 on Monday and half of the rest on Tuesday. 45 are left. How many did I start with? | 150 |
-| T4-15 | A square box has an area of 81 cm². What is its perimeter in cm? | 36 |
+| T4-15 | A box lid is a square with an area of 81 cm². What is its perimeter in cm? | 36 |
 
 ## Answer check
 Every answer was computed and checked by a script; all answers are positive whole numbers. Worked solutions for the

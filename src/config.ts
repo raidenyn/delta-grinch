@@ -436,7 +436,7 @@ export const QUESTIONS: readonly Question[] = [
   {
     id: "T3-20",
     tier: 3,
-    text: "A rectangle box is 12 cm long and 7 cm wide. What is its perimeter in cm?",
+    text: "A box lid is a rectangle, 12 cm long and 7 cm wide. What is its perimeter in cm?",
     answer: 38,
   },
   {
@@ -448,7 +448,7 @@ export const QUESTIONS: readonly Question[] = [
   {
     id: "T4-02",
     tier: 4,
-    text: "Three numbers in a row add up to 87. What is the biggest one?",
+    text: "Three whole numbers in a row (like 4, 5, 6) add up to 87. What is the biggest one?",
     answer: 30,
   },
   {
@@ -472,7 +472,7 @@ export const QUESTIONS: readonly Question[] = [
   {
     id: "T4-06",
     tier: 4,
-    text: "A gift box has a perimeter of 30 cm. Its length is twice its width. What is its area in cm²?",
+    text: "A gift box lid is a rectangle with a perimeter of 30 cm. Its length is twice its width. What is its area in cm²?",
     answer: 50,
   },
   {
@@ -526,7 +526,7 @@ export const QUESTIONS: readonly Question[] = [
   {
     id: "T4-15",
     tier: 4,
-    text: "A square box has an area of 81 cm². What is its perimeter in cm?",
+    text: "A box lid is a square with an area of 81 cm². What is its perimeter in cm?",
     answer: 36,
   },
 ];
