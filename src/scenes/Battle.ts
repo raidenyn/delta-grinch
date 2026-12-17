@@ -4,7 +4,7 @@ import { FightBar, slashEffect, type FightResult } from "../battle/FightBar";
 import { Soul, type Rect } from "../battle/Soul";
 import { WaveRunner } from "../battle/WaveRunner";
 import type { WaveOptions } from "../battle/patterns";
-import { ACTS, ITEMS, QUESTIONS, SCRIPT, SEEN_STORAGE_KEY } from "../config";
+import { ACTS, BOSS_ATTACK_ANIM_TIER, ITEMS, QUESTIONS, SCRIPT, SEEN_STORAGE_KEY } from "../config";
 import { debug } from "../debug";
 import {
   mercyEvent,
@@ -35,7 +35,7 @@ import {
   useItem,
   type BattleState,
 } from "../logic/state";
-import { planLock, type LockPlan } from "../logic/tiers";
+import { planLock, turnWaveTier, type LockPlan } from "../logic/tiers";
 import type { ActId, ItemId, Line, Question, WaveTier } from "../types";
 import { BossView } from "../ui/BossView";
 import { ButtonBar, type ButtonName } from "../ui/ButtonBar";
@@ -78,7 +78,6 @@ export class Battle extends Phaser.Scene {
   private lastAct: ActId = "check";
   private lastItem: ItemId = "noodles";
   private lastFight: FightResult = { hit: false, crit: false };
-  private lastWasFight = false;
   private plan: LockPlan | null = null;
   private question: Question | null = null;
   private lastCorrect = false;
@@ -124,6 +123,9 @@ export class Battle extends Phaser.Scene {
         this.dialogue.setGlitch(on);
       },
       onHit: (dmg) => this.onHit(dmg),
+      onStrike: () => {
+        this.boss.swing();
+      },
     });
     this.seen = loadSeen(this.storage(), SEEN_STORAGE_KEY);
     onKeys(this, (k) => {
@@ -204,7 +206,6 @@ export class Battle extends Phaser.Scene {
 
   private onButton(b: ButtonName): void {
     this.dialogue.clear();
-    this.lastWasFight = b === "FIGHT";
     const events: Record<ButtonName, BattleEvent> = {
       FIGHT: "PICK_FIGHT",
       ACT: "PICK_ACT",
@@ -289,13 +290,14 @@ export class Battle extends Phaser.Scene {
   private turnWaveTier(): WaveTier {
     const forced = debug().tier;
     if (forced !== null) return forced;
-    return this.s.run === 1 || this.lastWasFight ? 0 : 1;
+    return turnWaveTier(this.s);
   }
 
   private async wave(tier: WaveTier, opts: WaveOptions = {}): Promise<void> {
     const t = debug().tier ?? tier;
     this.dialogue.clear();
-    await this.dialogue.morph(ARENA);
+    const windUp = t >= BOSS_ATTACK_ANIM_TIER ? this.boss.attack() : Promise.resolve();
+    await Promise.all([this.dialogue.morph(ARENA), windUp]);
     this.soul.show(ARENA.x + ARENA.w / 2, ARENA.y + ARENA.h / 2);
     setMusicRate(t >= 3 ? 1.06 : 1);
     const result = await this.waves.run(t, opts);

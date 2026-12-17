@@ -83,6 +83,7 @@ function giftRow(api: WaveApi, i: number, speed: number): void {
 function slash(api: WaveApi): void {
   const b = api.box();
   const y = b.y + 12 + api.rng() * (b.h - 24);
+  api.strike();
   api.spawn({ texture: "bullet_cane", x: b.x + 10, y, vx: 380, angle: 90, telegraphMs: 550 });
 }
 

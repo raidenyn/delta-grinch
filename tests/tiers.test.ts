@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createState } from "../src/logic/state";
-import { planLock, tierFor } from "../src/logic/tiers";
+import { planLock, tierFor, turnWaveTier } from "../src/logic/tiers";
 
 const fought = { foughtBeforeLock: true, wrongOnLock: 0 };
 const calm = { foughtBeforeLock: false, wrongOnLock: 0 };
@@ -49,5 +49,22 @@ describe("planLock", () => {
     expect(q5.glitch).toBe(true);
     expect(q5.finale).toBe(false);
     expect(planLock({ ...createState(2), locksOpen: 5 }).finale).toBe(true);
+  });
+});
+
+describe("turnWaveTier (FIGHT path gets harder)", () => {
+  it.each([
+    [0, 0],
+    [1, 1],
+    [2, 1],
+    [3, 2],
+    [4, 3],
+    [9, 3],
+  ])("Run 1 after %i hits → tier %i", (hits, tier) => {
+    expect(turnWaveTier({ run: 1, hits })).toBe(tier);
+  });
+  it("Run 2 never drops below tier 1 and never reaches EX tier 4", () => {
+    expect(turnWaveTier({ run: 2, hits: 0 })).toBe(1);
+    expect(turnWaveTier({ run: 2, hits: 4 })).toBe(3);
   });
 });

@@ -1,11 +1,15 @@
 import Phaser from "phaser";
+import { sfx } from "../audio";
 import { BOSS } from "../config";
 import { COLORS, FONT_UI, HEX, LAYOUT, textStyle } from "./theme";
+
+type Step = Omit<Phaser.Types.Tweens.TweenBuilderConfig, "targets">;
 
 /** The boss sprite: idle breathing + bob, hit reactions, damage numbers, HP bar. */
 export class BossView {
   readonly sprite: Phaser.GameObjects.Sprite;
   private readonly hpBar: Phaser.GameObjects.Graphics;
+  private move: Phaser.Tweens.TweenChain | null = null;
 
   constructor(private readonly scene: Phaser.Scene) {
     const { x, y } = LAYOUT.boss;
@@ -27,6 +31,94 @@ export class BossView {
       ease: "Sine.inOut",
     });
     this.hpBar = scene.add.graphics().setVisible(false);
+  }
+
+  /** Big attack: lean back with red eyes, lunge at the box with afterimages, recover. */
+  attack(): Promise<void> {
+    const x = LAYOUT.boss.x;
+    this.sprite.setTint(0xff7070);
+    return new Promise((resolve) => {
+      this.play(
+        [
+          { angle: -9, scaleX: 1.06, scaleY: 0.93, x: x - 12, duration: 380, ease: "Quad.out" },
+          {
+            angle: 7,
+            scaleX: 1.18,
+            scaleY: 1.18,
+            x: x + 14,
+            duration: 110,
+            ease: "Quad.in",
+            onStart: () => {
+              this.lungeEffects(3);
+            },
+          },
+          { angle: 0, scaleX: 1, scaleY: 1, x, duration: 320, delay: 120, ease: "Sine.inOut" },
+        ],
+        () => {
+          this.sprite.clearTint();
+          resolve();
+        },
+      );
+    });
+  }
+
+  /** Quick swing for each candy-cane slash during a wave. */
+  swing(): void {
+    const x = LAYOUT.boss.x;
+    this.play([
+      { angle: -6, x: x - 6, duration: 140, ease: "Quad.out" },
+      {
+        angle: 6,
+        x: x + 8,
+        duration: 80,
+        ease: "Quad.in",
+        onStart: () => {
+          this.ghost();
+        },
+      },
+      { angle: 0, x, duration: 200, ease: "Sine.out" },
+    ]);
+  }
+
+  private play(steps: Step[], done?: () => void): void {
+    this.move?.stop();
+    this.move = this.scene.tweens.chain({
+      targets: this.sprite,
+      tweens: steps.map((st) => ({ ...st, targets: this.sprite })),
+      onComplete: () => {
+        this.move = null;
+        done?.();
+      },
+    });
+  }
+
+  private lungeEffects(ghosts: number): void {
+    sfx(this.scene, "slash");
+    this.scene.cameras.main.shake(180, 0.008);
+    for (let i = 0; i < ghosts; i++) {
+      this.scene.time.delayedCall(i * 40, () => {
+        this.ghost();
+      });
+    }
+  }
+
+  /** A fading red copy of the boss, left behind by a fast move. */
+  private ghost(): void {
+    const g = this.scene.add
+      .image(this.sprite.x, this.sprite.y, this.sprite.texture.key, this.sprite.frame.name)
+      .setScale(this.sprite.scaleX, this.sprite.scaleY)
+      .setAngle(this.sprite.angle)
+      .setTintFill(COLORS.red)
+      .setAlpha(0.45)
+      .setDepth(this.sprite.depth - 1);
+    this.scene.tweens.add({
+      targets: g,
+      alpha: 0,
+      duration: 260,
+      onComplete: () => {
+        g.destroy();
+      },
+    });
   }
 
   /** Shake + white flash + damage number + HP bar drain. */

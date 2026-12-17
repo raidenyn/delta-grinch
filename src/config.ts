@@ -51,6 +51,16 @@ export const WAVES: Readonly<
   4: { seconds: 8, damage: 3 },
 };
 
+/**
+ * Boss attack tier on ordinary turns (FIGHT, ACT, ITEM), indexed by FIGHT hits landed so far
+ * (0..4). Gets harder as the boss gets angrier, but stays below the math locks' EX tier 4.
+ */
+export const FIGHT_WAVE_TIERS: readonly WaveTier[] = [0, 1, 1, 2, 3];
+/** Ordinary turns in Run 2 start at least at this tier. */
+export const RUN2_MIN_WAVE_TIER: WaveTier = 1;
+/** Waves at this tier or above open with the boss's attack animation. */
+export const BOSS_ATTACK_ANIM_TIER: WaveTier = 3;
+
 export const ITEMS: Readonly<
   Record<ItemId, { readonly name: string; readonly heal: number; readonly text: string }>
 > = {

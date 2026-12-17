@@ -15,6 +15,8 @@ export interface WaveApi {
   after(ms: number, fn: () => void): void;
   shrinkTo(w: number, h: number, ms: number): void;
   glitch(on: boolean): void;
+  /** The boss swings (visual only), for slash attacks. */
+  strike(): void;
 }
 
 export interface WaveHost {
@@ -25,6 +27,8 @@ export interface WaveHost {
   glitch(on: boolean): void;
   /** Called on a hit; return true if the player is out of HP. */
   onHit(damage: number): boolean;
+  /** The boss swings at the box (visual only). */
+  onStrike(): void;
 }
 
 export type WaveResult = "done" | "dead";
@@ -144,6 +148,9 @@ export class WaveRunner {
       },
       glitch: (on) => {
         this.host.glitch(on);
+      },
+      strike: () => {
+        this.host.onStrike();
       },
     };
   }

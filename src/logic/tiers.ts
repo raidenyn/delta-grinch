@@ -1,5 +1,12 @@
-import { LOCK_COUNT, MISSES_PER_TIER_DROP, TAUNT_AT, TIER_TABLE } from "../config";
-import type { QuizTier } from "../types";
+import {
+  FIGHT_WAVE_TIERS,
+  LOCK_COUNT,
+  MISSES_PER_TIER_DROP,
+  RUN2_MIN_WAVE_TIER,
+  TAUNT_AT,
+  TIER_TABLE,
+} from "../config";
+import type { QuizTier, WaveTier } from "../types";
 import type { BattleState } from "./state";
 
 export interface LockPlan {
@@ -42,4 +49,12 @@ export function planLock(s: BattleState): LockPlan {
     glitch: tier === 4,
     finale: tier === 4 && lockIndex === LOCK_COUNT - 1,
   };
+}
+
+/** Attack tier for an ordinary (non-lock) turn: rises with the FIGHT hits landed. */
+export function turnWaveTier(s: Pick<BattleState, "run" | "hits">): WaveTier {
+  const last = FIGHT_WAVE_TIERS.length - 1;
+  const byHits = FIGHT_WAVE_TIERS[Math.min(Math.max(s.hits, 0), last)] ?? 0;
+  const floor = s.run === 2 ? RUN2_MIN_WAVE_TIER : 0;
+  return Math.max(byHits, floor) as WaveTier;
 }
