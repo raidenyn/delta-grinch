@@ -46,12 +46,10 @@ describe("resurrect", () => {
 });
 
 describe("player HP", () => {
-  it("never drops below 0 and revives to full keeping progress", () => {
-    const s = damagePlayer({ ...createState(2), locksOpen: 4 }, 99);
+  it("never drops below 0; reviving restarts the fight with all locks shut", () => {
+    const s = damagePlayer({ ...createState(2), locksOpen: 4, wrongOnLock: 1, deaths: 1 }, 99);
     expect(s.playerHp).toBe(0);
-    const r = revivePlayer(s);
-    expect(r.playerHp).toBe(PLAYER.maxHp);
-    expect(r.locksOpen).toBe(4);
+    expect(revivePlayer(s)).toEqual({ ...createState(2), deaths: 1 });
   });
 
   it("items heal up to max and are used once", () => {

@@ -31,6 +31,8 @@ export const LAYOUT = {
 
 export const FONT_UI = '"Press Start 2P"';
 export const FONT_TEXT = '"Pixelify Sans"';
+/** Math questions: big, clear digits. */
+export const FONT_MATH = '"VT323"';
 
 export function textStyle(
   size: number,

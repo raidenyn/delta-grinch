@@ -27,7 +27,7 @@ export class MathLock {
   }
 
   async ask(q: Question, lockIndex: number): Promise<string> {
-    await this.dialogue.morph({ ...LAYOUT.box, y: LAYOUT.box.y - 20, h: LAYOUT.box.h + 20 }, 200);
+    await this.dialogue.morph({ ...LAYOUT.box, y: LAYOUT.box.y - 62, h: LAYOUT.box.h + 62 }, 200);
     await this.flyLockIn(lockIndex);
     this.dialogue.rightPad = 48;
     await this.dialogue.show({ speaker: "narrator", text: q.text, style: "math" });

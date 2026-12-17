@@ -3,7 +3,7 @@ import { blip } from "../audio";
 import type { Line, Mood } from "../types";
 import type { Rect } from "../battle/Soul";
 import type { Key } from "./keys";
-import { COLORS, FONT_TEXT, FONT_UI, LAYOUT, textStyle } from "./theme";
+import { COLORS, FONT_MATH, FONT_TEXT, LAYOUT, textStyle } from "./theme";
 
 const MOOD_FRAME: Readonly<Record<Mood, number>> = { smug: 0, sweating: 1, angry: 2, blushing: 3 };
 const CHAR_MS = 33;
@@ -169,8 +169,8 @@ export class DialogueBox {
 
   private applyStyle(line: Line): void {
     const math = line.style === "math";
-    this.text.setFontFamily(math ? FONT_UI : FONT_TEXT).setFontSize(math ? 12 : 22);
-    this.text.setLineSpacing(math ? 8 : 4);
+    this.text.setFontFamily(math ? FONT_MATH : FONT_TEXT).setFontSize(math ? 34 : 22);
+    this.text.setLineSpacing(math ? 0 : 4);
     this.text.setY(this.rect.y + PAD);
   }
 

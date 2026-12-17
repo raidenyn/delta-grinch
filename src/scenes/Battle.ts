@@ -326,6 +326,8 @@ export class Battle extends Phaser.Scene {
     await this.dialogue.say(SCRIPT.soulBreak);
     this.s = revivePlayer(this.s);
     this.hp.set(this.s.playerHp);
+    this.globe.setOpen(this.s.locksOpen);
+    this.refreshSpareHint();
     sfx(this, "heal");
     this.fire("DONE");
   }

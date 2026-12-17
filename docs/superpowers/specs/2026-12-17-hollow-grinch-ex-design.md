@@ -109,8 +109,8 @@ A tiny "Z = confirm · X = back · arrows = move" hint shows on the title screen
 
 ### Player HP reaching 0 **[Claude's call]**
 The Gemini plan doesn't cover this. Proposal: screen cracks, short sad jingle,
-Santa says "Get up, kid. The cookies are counting on you." She restarts the
-**current turn** with full HP. No progress is lost.
+Santa says "Get up, kid. The cookies are counting on you." ~~She restarts the current turn with full HP.~~
+**Changed by Raiden 2026-12-17:** the fight starts over: full HP, all items, all locks shut.
 
 ## 6. Story flow
 

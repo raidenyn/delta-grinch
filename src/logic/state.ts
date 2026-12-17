@@ -62,9 +62,12 @@ export function isPlayerDown(s: BattleState): boolean {
   return s.playerHp <= 0;
 }
 
-/** Soul break: full HP again, all other progress kept. */
+/**
+ * Soul break: a fresh start of the fight (Raiden, 2026-12-17): full HP, all items, boss
+ * HP back to full, every lock shut again. Only the run and fake-death count are kept.
+ */
 export function revivePlayer(s: BattleState): BattleState {
-  return { ...s, playerHp: PLAYER.maxHp };
+  return createState(s.run, s.deaths);
 }
 
 export function useItem(s: BattleState, item: ItemId): BattleState {

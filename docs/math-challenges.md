@@ -16,8 +16,8 @@ with Raiden.** Level: same as the first version (v1); the harder v2 was reverted
   lock stays shut and the game goes on to the next round (menu).
 - Next time she picks MERCY for that same lock, she gets a **new question** of the
   tier that applies then (never the same question twice in one playthrough).
-- Damage: **5 HP for every tier** (out of 20). Changed by Raiden 2026-12-17 (was 2/3/4/5 by tier). If HP hits 0, the normal soul-break rule applies: she restarts the
-  turn with full HP and keeps all opened locks. **[Claude's call]**
+- Damage: **5 HP for every tier** (out of 20). Changed by Raiden 2026-12-17 (was 2/3/4/5 by tier). If HP hits 0 the fight starts over (Raiden, 2026-12-17): full HP, all
+  items, all locks shut again.
 - After a wrong answer the Grinch gloats and reveals the answer ("It was 26, you
   festive failure!"), so she learns something. **[Claude's call]**
 - **Safety net [Claude's call]:** after 2 wrong answers on the same lock, that
