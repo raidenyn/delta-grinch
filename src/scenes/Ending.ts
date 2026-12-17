@@ -40,7 +40,7 @@ export class Ending extends Phaser.Scene {
       {
         speaker: "grinch",
         mood: "blushing",
-        text: "Fine. FINE. The gifts are safe. I'm... sorry. Merry Christmas, kid.",
+        text: "Fine. FINE. The gifts are safe. I'm... sorry. Happy New Year, kid.",
       },
     ]);
     this.dialogue.setVisible(false).clear();

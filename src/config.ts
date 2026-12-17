@@ -110,7 +110,7 @@ export const ACTS: Readonly<
     variants: [
       [{ speaker: "santa", text: "Mmmph! It's very cozy in here but the snow is FAKE!" }],
       [{ speaker: "santa", text: "Psst! Hitting him makes him grumpy. Being NICE confuses him." }],
-      [{ speaker: "santa", text: "I've been stuck in here since Tuesday. Is it Christmas yet?" }],
+      [{ speaker: "santa", text: "I've been stuck in here since Tuesday. Is it New Year yet?" }],
       [{ speaker: "santa", text: "Ho ho... ho? Could someone shake the globe? I'm bored." }],
       [{ speaker: "santa", text: "Each lock on this globe is a math question. You've got this!" }],
     ],
@@ -243,7 +243,7 @@ export const SCRIPT = {
     "Santa knocks on the glass.",
     "Smells like tape and gingerbread.",
     "The Grinch counts the stolen gifts. Then counts them again.",
-    "The Grinch's clipboard says: TO DO: be mean, ruin Xmas, buy tape.",
+    "The Grinch's clipboard says: TO DO: be mean, ruin New Year, buy tape.",
     "Santa draws a smiley face on the inside of the glass.",
     "The Grinch hums a villain song. Off key.",
     "Somewhere far away, a reindeer sighs.",
@@ -338,7 +338,7 @@ export const SCRIPT = {
 >;
 
 export const MANIFEST = [
-  "SHIPPING MANIFEST #2026-XMAS",
+  "SHIPPING MANIFEST #NY-2027",
   "STATUS: ......... SAFE & SOUND",
   "DESTINATION: .... BANGKOK (HOME)",
   "NOTE: Too big for luggage. All main gifts",
@@ -385,7 +385,7 @@ export const RIDDLES: Readonly<Record<GiftSpot, readonly string[]>> = {
 
 export const END_CARD = {
   title: "THE END",
-  line: "Merry Christmas from the Grinch (who is now on the Nice list, probably)",
+  line: "Happy New Year from the Grinch (who is now on the Nice list, probably)",
   credits: "Made by Dad",
 } as const;
 
