@@ -15,12 +15,18 @@ const ROW_H = 34;
 export class ChoiceList {
   private readonly texts: Phaser.GameObjects.Text[] = [];
   private readonly heart: Phaser.GameObjects.Image;
+  private readonly hint: Phaser.GameObjects.Text;
   private choices: readonly Choice[] = [];
   private index = 0;
   private resolve: ((i: number | null) => void) | null = null;
 
   constructor(private readonly scene: Phaser.Scene) {
     this.heart = scene.add.image(0, 0, "soul", 0).setVisible(false);
+    const { x, y, w, h } = LAYOUT.box;
+    this.hint = scene.add
+      .text(x + w - 12, y + h - 10, "Z: choose   X: back", textStyle(16, HEX.gray))
+      .setOrigin(1, 1)
+      .setVisible(false);
   }
 
   open(choices: readonly Choice[]): Promise<number | null> {
@@ -36,6 +42,7 @@ export class ChoiceList {
       );
     });
     this.place();
+    this.hint.setVisible(true);
     return new Promise((r) => (this.resolve = r));
   }
 
@@ -43,6 +50,7 @@ export class ChoiceList {
     for (const t of this.texts) t.destroy();
     this.texts.length = 0;
     this.heart.setVisible(false);
+    this.hint.setVisible(false);
     this.resolve = null;
   }
 

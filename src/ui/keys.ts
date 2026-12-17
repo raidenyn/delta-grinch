@@ -15,6 +15,7 @@ const MAP: Readonly<Record<string, Key>> = {
   x: "back",
   X: "back",
   Shift: "back",
+  Escape: "back",
   Backspace: "backspace",
 };
 

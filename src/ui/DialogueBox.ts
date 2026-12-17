@@ -94,6 +94,9 @@ export class DialogueBox {
 
   clear(): void {
     this.timer?.remove();
+    this.full = "";
+    this.shown = 0;
+    this.resolveLine = null;
     this.text.setText("");
     this.portrait.setVisible(false);
   }
