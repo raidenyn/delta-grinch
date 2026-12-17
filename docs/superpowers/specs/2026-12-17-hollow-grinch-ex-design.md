@@ -271,8 +271,24 @@ NOTE: Too big for luggage. All main gifts are waiting for you back home!
 
 **Reveal 2, right-now gift:** golden button **[CLAIM EMERGENCY DROP]** shows the
 clue/riddle to the board game hidden on the trip.
-**Raiden to fill in:** where the board game will be hidden, so the riddle can be
-written. Keep the riddle text in one config value so it can be changed on the day.
+The hotel room is unknown in advance, so the game ships with riddles for spots
+every hotel room has. `src/config.js` holds `GIFT_SPOT = "suitcase"` (the default,
+since Raiden controls the suitcase wherever they stay). To change it at the hotel,
+edit that one word on github.com (works from a phone) and Pages redeploys in about
+a minute. The QR code doesn't change.
+
+| Key | Riddle |
+|---|---|
+| `suitcase` (default) | I flew with you but never got a seat. / I'm stuffed with socks and smell like feet. / Unzip my belly, look inside: / that's where the Emergency Drop supplies hide. |
+| `pillow` | Every night I hold your head, / the softest guard upon your bed. / Lift me up and you will see / what the Grinch left under me. |
+| `wardrobe` | I'm tall and full of hangers, / I keep your clothes from dust and dangers. / Open my doors and look down low, / a box is waiting, row by row. |
+| `underbed` | I'm dark and low and flat and wide, / where socks and monsters like to hide. / Get on your knees and take a peek / at the treasure that you seek. |
+| `fridge` | I'm small and cold, I hum all night, / my snacks cost more than they should, alright? / Open my door (the chill won't bite), / the gift is chilling just inside. |
+| `bathtub` | I'm where you splash but I'm not the sea, / no fish or sharks swim inside me. / Pull back the curtain, look and see. |
+
+Optional twist (nice-to-have): if the room has a safe, set a 4-digit code that
+matches answers from the game (e.g. Q1 + Q2 answers), and the clue says
+"The safe remembers your best answers."
 
 End card: "THE END · Merry Christmas from the Grinch (who is now on the Nice list,
 probably)" + credits ("Made by Dad").
@@ -377,7 +393,7 @@ Offer Snack ACT, multiple random lines, screen shake, separate sad theme, phone
 warning screen, end-credits.
 
 ## 15. Open items for Raiden
-1. Where the board game will be hidden (for the riddle).
+1. ~~Where the board game will be hidden~~ Solved: preset hotel-room riddles, chosen by one config word (section 10).
 2. OK with an original music track instead of the "Mean One" remix?
 3. Check the question bank level for her.
 
