@@ -35,6 +35,7 @@ import {
   useItem,
   type BattleState,
 } from "../logic/state";
+import { Deck } from "../logic/deck";
 import { planLock, turnWaveTier, type LockPlan } from "../logic/tiers";
 import type { ActId, ItemId, Line, Question, WaveTier } from "../types";
 import { BossView } from "../ui/BossView";
@@ -54,16 +55,14 @@ export interface BattleInit {
 const ACT_IDS: readonly ActId[] = ["check", "santa", "mock", "snack"];
 const ARENA: Rect = { x: 240, y: 236, w: 160, h: 156 };
 
-function pick<T>(list: readonly T[]): T {
-  return list[Math.floor(Math.random() * list.length)] as T;
-}
-
 function grinch(text: string, mood: Line["mood"] = "smug"): Line {
   return { speaker: "grinch", mood, text };
 }
 
 export class Battle extends Phaser.Scene {
   private s: BattleState = createState();
+  /** Shuffle bags so boss and narrator lines don't repeat turn after turn. */
+  private readonly deck = new Deck();
   private current: BattleStateName = "INTRO_LINE";
   private dialogue!: DialogueBox;
   private buttons!: ButtonBar;
@@ -172,7 +171,8 @@ export class Battle extends Phaser.Scene {
     FIGHT_BAR: () => this.fight(),
     BOSS_REACT: () => this.sayThen([this.reactLine()]),
     ACT_MENU: () => this.actMenu(),
-    ACT_TEXT: () => this.sayThen(ACTS[this.lastAct].lines),
+    ACT_TEXT: () =>
+      this.sayThen(this.deck.pick(`act_${this.lastAct}`, ACTS[this.lastAct].variants)),
     ITEM_MENU: () => this.itemMenu(),
     ITEM_TEXT: () => this.itemText(),
     MERCY_FAIL_TEXT: () => this.sayThen(SCRIPT.mercyRun1),
@@ -194,14 +194,18 @@ export class Battle extends Phaser.Scene {
   }
 
   private showFlavor(): void {
-    const text = allLocksOpen(this.s)
-      ? "The Grinch can't look you in the eye. Maybe show some MERCY?"
-      : pick([
-          "The Grinch adjusts his cardboard armor.",
-          "Santa knocks on the glass.",
-          "Smells like tape and gingerbread.",
-        ]);
+    const key = this.flavorPool();
+    const text = this.deck.pick(key, SCRIPT[key]);
     void this.dialogue.show({ speaker: "narrator", text });
+  }
+
+  /** Mostly general flavor; sometimes a line about how the fight is going. */
+  private flavorPool(): "menuFlavor" | "menuHurt" | "menuLocks" | "menuAllOpen" {
+    if (allLocksOpen(this.s)) return "menuAllOpen";
+    const coin = Math.random() < 0.5;
+    if (coin && this.s.hits >= 3) return "menuHurt";
+    if (coin && this.s.locksOpen >= 3) return "menuLocks";
+    return "menuFlavor";
   }
 
   private onButton(b: ButtonName): void {
@@ -249,7 +253,13 @@ export class Battle extends Phaser.Scene {
   }
 
   private reactLine(): Line {
-    return this.lastFight.hit ? grinch(pick(SCRIPT.fightReact), "angry") : grinch(SCRIPT.fightMiss);
+    if (!this.lastFight.hit) return grinch(this.deck.pick("fightMiss", SCRIPT.fightMiss));
+    const stage = Math.min(Math.max(this.s.hits, 1), SCRIPT.fightReact.length) - 1;
+    const pool = SCRIPT.fightReact[stage] ?? SCRIPT.fightReact[0];
+    return grinch(
+      this.deck.pick(`fightReact${String(stage)}`, pool),
+      stage >= 2 ? "sweating" : "angry",
+    );
   }
 
   // ---- ACT / ITEM ----
@@ -283,7 +293,10 @@ export class Battle extends Phaser.Scene {
     this.s = useItem(this.s, this.lastItem);
     this.hp.set(this.s.playerHp);
     sfx(this, "heal");
-    await this.sayThen([{ speaker: "narrator", text: ITEMS[this.lastItem].text }]);
+    await this.sayThen([
+      { speaker: "narrator", text: ITEMS[this.lastItem].text },
+      grinch(this.deck.pick("itemReact", SCRIPT.itemReact), "angry"),
+    ]);
   }
 
   // ---- dodge waves ----
@@ -342,7 +355,8 @@ export class Battle extends Phaser.Scene {
     if (this.plan.taunt === 1) lines.push(...SCRIPT.taunt1);
     if (this.plan.taunt === 2) lines.push(...SCRIPT.taunt2);
     if (this.plan.cooldown) lines.push(...SCRIPT.cooldown);
-    lines.push(grinch(SCRIPT.lockIntro));
+    const intro = this.deck.pick("lockIntro", SCRIPT.lockIntro);
+    lines.push(grinch(intro.replace("{n}", String(this.plan.lockIndex + 1))));
     await this.sayThen(lines);
   }
 
@@ -370,7 +384,7 @@ export class Battle extends Phaser.Scene {
     await this.mathLock.open(lockIndex);
     this.s = lockSolved(this.s);
     this.globe.setOpen(this.s.locksOpen);
-    await this.dialogue.say([grinch(pick(SCRIPT.lockOpened), "sweating")]);
+    await this.dialogue.say([grinch(this.deck.pick("lockOpened", SCRIPT.lockOpened), "sweating")]);
     if (!allLocksOpen(this.s)) return;
     this.refreshSpareHint();
     await this.dialogue.say(SCRIPT.allLocksOpen);
@@ -382,7 +396,10 @@ export class Battle extends Phaser.Scene {
     this.hp.set(this.s.playerHp);
     sfx(this, "hurt");
     await this.dialogue.say([
-      grinch(pick(SCRIPT.wrongAnswer).replace("{answer}", String(q.answer)), "smug"),
+      grinch(
+        this.deck.pick("wrongAnswer", SCRIPT.wrongAnswer).replace("{answer}", String(q.answer)),
+        "smug",
+      ),
     ]);
   }
 

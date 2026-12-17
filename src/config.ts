@@ -74,38 +74,108 @@ export const ITEMS: Readonly<
 };
 
 export const ACTS: Readonly<
-  Record<ActId, { readonly name: string; readonly lines: readonly Line[] }>
+  Record<ActId, { readonly name: string; readonly variants: readonly (readonly Line[])[] }>
 > = {
   check: {
     name: "Check",
-    lines: [
-      {
-        speaker: "narrator",
-        text: "THE HOLLOW GRINCH (EX). ATK 8, DEF 2. His armor is 90% cardboard, 10% confidence.",
-      },
+    variants: [
+      [
+        {
+          speaker: "narrator",
+          text: "THE HOLLOW GRINCH (EX). ATK 8, DEF 2. His armor is 90% cardboard, 10% confidence.",
+        },
+      ],
+      [
+        {
+          speaker: "narrator",
+          text: "THE HOLLOW GRINCH (EX). Likes: tape, stealing, loud music. Dislikes: math, hugs.",
+        },
+      ],
+      [
+        {
+          speaker: "narrator",
+          text: "THE HOLLOW GRINCH (EX). Weak spot: kindness. Probably. Nobody has ever tried.",
+        },
+      ],
+      [
+        {
+          speaker: "narrator",
+          text: "THE HOLLOW GRINCH (EX). His clipboard is full of math. He looks proud of it.",
+        },
+      ],
     ],
   },
   santa: {
     name: "Ask Santa",
-    lines: [{ speaker: "santa", text: "Mmmph! It's very cozy in here but the snow is FAKE!" }],
+    variants: [
+      [{ speaker: "santa", text: "Mmmph! It's very cozy in here but the snow is FAKE!" }],
+      [{ speaker: "santa", text: "Psst! Hitting him makes him grumpy. Being NICE confuses him." }],
+      [{ speaker: "santa", text: "I've been stuck in here since Tuesday. Is it Christmas yet?" }],
+      [{ speaker: "santa", text: "Ho ho... ho? Could someone shake the globe? I'm bored." }],
+      [{ speaker: "santa", text: "Each lock on this globe is a math question. You've got this!" }],
+    ],
   },
   mock: {
     name: "Mock Hallownest",
-    lines: [
-      {
-        speaker: "grinch",
-        mood: "angry",
-        text: "Hallownest was RIGGED! The bugs were on your side!",
-      },
-      { speaker: "grinch", mood: "sweating", text: "...I practiced for a whole YEAR, you know." },
+    variants: [
+      [
+        {
+          speaker: "grinch",
+          mood: "angry",
+          text: "Hallownest was RIGGED! The bugs were on your side!",
+        },
+        { speaker: "grinch", mood: "sweating", text: "...I practiced for a whole YEAR, you know." },
+      ],
+      [
+        { speaker: "narrator", text: "You remind him his Hallownest fight had only ONE attack." },
+        {
+          speaker: "grinch",
+          mood: "angry",
+          text: "It had THREE! I just never got to use the other two!",
+        },
+      ],
+      [
+        { speaker: "narrator", text: "You call his armor 'a recycling bin with feelings'." },
+        { speaker: "grinch", mood: "angry", text: "It's ARTISANAL cardboard! Hand-taped!" },
+      ],
+      [
+        { speaker: "narrator", text: "You hum a Hollow Knight tune." },
+        { speaker: "grinch", mood: "sweating", text: "Stop! That song gives me flashbacks!" },
+      ],
     ],
   },
   snack: {
     name: "Offer Snack",
-    lines: [
-      { speaker: "narrator", text: "You offer a cookie." },
-      { speaker: "grinch", mood: "blushing", text: "...Is that homemade? No! Focus!" },
-      { speaker: "narrator", text: "(He pockets it anyway.)" },
+    variants: [
+      [
+        { speaker: "narrator", text: "You offer a cookie." },
+        { speaker: "grinch", mood: "blushing", text: "...Is that homemade? No! Focus!" },
+        { speaker: "narrator", text: "(He pockets it anyway.)" },
+      ],
+      [
+        { speaker: "narrator", text: "You offer a candy cane." },
+        {
+          speaker: "grinch",
+          mood: "sweating",
+          text: "Is it poisoned? ...Is it peppermint? ...I'll allow it.",
+        },
+      ],
+      [
+        { speaker: "narrator", text: "You offer hot cocoa." },
+        {
+          speaker: "grinch",
+          mood: "blushing",
+          text: "With the tiny marshmallows?! ...I mean, ew. Leave it there.",
+        },
+      ],
+      [
+        { speaker: "narrator", text: "You offer a gingerbread man." },
+        {
+          speaker: "grinch",
+          mood: "sweating",
+          text: "He's looking at me. Why is he LOOKING at me?",
+        },
+      ],
     ],
   },
 };
@@ -130,12 +200,66 @@ export const SCRIPT = {
   mercyRun1: [
     { speaker: "narrator", text: "You offered MERCY. The Grinch is too busy gloating to notice." },
   ],
-  fightMiss: "HA! Missed me! My armor is too FAST!",
-  fightReact: [
-    "OW! That's my good cardboard!",
-    "Ha! Barely a scratch! ...Okay, a medium scratch.",
-    "You'll pay for that tape!",
+  fightMiss: [
+    "HA! Missed me! My armor is too FAST!",
+    "Whoosh! Was that a breeze? Felt like a breeze.",
+    "Missed! I've been doing Grinch yoga.",
+    "You hit my shadow. My shadow says ouch. I don't.",
   ],
+  /** Boss reaction after a FIGHT hit, one pool per hit (1st..4th); the 5th knocks him down. */
+  fightReact: [
+    [
+      "OW! That's my good cardboard!",
+      "Hey! I JUST taped that!",
+      "Ha! Barely a scratch! ...Okay, a medium scratch.",
+    ],
+    [
+      "You'll pay for that tape!",
+      "My armor! It cost me THREE rolls of tape!",
+      "Stop that! I bruise like a gingerbread man!",
+    ],
+    [
+      "Is that a crack? No. That's a DESIGN feature.",
+      "Okay. OKAY. That one actually hurt.",
+      "My armor is held together by hope and stickers now!",
+    ],
+    [
+      "My HP bar is doing the scary color!",
+      "One more and I'm... no, no, I'm FINE. Totally fine.",
+      "If I fall, you'll NEVER find your gifts! Think about THAT!",
+    ],
+  ],
+  /** Boss line after she uses an item (before his attack). */
+  itemReact: [
+    "Hey! No snacking during MY boss fight!",
+    "Healing? That's cheating! ...Is it? I never read the rules.",
+    "Enjoy it while it lasts! My next attack is extra pointy!",
+    "Did you bring enough for everyone? No? RUDE.",
+    "Fine, heal up. I'll just steal THAT next year too.",
+  ],
+  /** Narrator text on the menu, picked by what's going on. */
+  menuFlavor: [
+    "The Grinch adjusts his cardboard armor.",
+    "Santa knocks on the glass.",
+    "Smells like tape and gingerbread.",
+    "The Grinch counts the stolen gifts. Then counts them again.",
+    "The Grinch's clipboard says: TO DO: be mean, ruin Xmas, buy tape.",
+    "Santa draws a smiley face on the inside of the glass.",
+    "The Grinch hums a villain song. Off key.",
+    "Somewhere far away, a reindeer sighs.",
+    "The Grinch is pretending he isn't nervous.",
+  ],
+  menuHurt: [
+    "The Grinch holds his armor together with one hand.",
+    "A piece of cardboard falls off. The Grinch kicks it away.",
+    "The Grinch is breathing like he just climbed a chimney.",
+  ],
+  menuLocks: [
+    "The Grinch keeps glancing at the snow globe.",
+    "The Grinch quietly re-tapes a padlock.",
+    "Santa gives you a thumbs up through the glass.",
+  ],
+  menuAllOpen: ["The Grinch can't look you in the eye. Maybe show some MERCY?"],
   fakeDeath: [
     {
       speaker: "grinch",
@@ -148,7 +272,15 @@ export const SCRIPT = {
     { speaker: "santa", text: "Kid. Maybe stop hitting the green guy and try being... nice?" },
   ],
   soulBreak: [{ speaker: "santa", text: "Get up, kid. The cookies are counting on you." }],
-  lockIntro: "Let's see you crack THIS!",
+  /** {n} is replaced with the lock number (1..6). */
+  lockIntro: [
+    "Let's see you crack THIS!",
+    "Padlock number {n}! Bet you can't count that high.",
+    "I wrote this one myself. With a crayon. A SCARY crayon.",
+    "Quiz time! No calculators! I hid them all!",
+    "Solve this and I'll... THINK about it.",
+    "Math! Everybody's worst enemy! Mwahaha!",
+  ],
   taunt1: [
     {
       speaker: "grinch",
@@ -175,12 +307,22 @@ export const SCRIPT = {
     "NO! That was my FAVORITE padlock!",
     "Lucky guess. Totally lucky.",
     "Santa, stop cheering, it's embarrassing.",
+    "Fine! FINE! But that was the EASY one!",
+    "How?! I hid that answer under my bed!",
+    "Click. I hate that sound now.",
+    "Are you using a calculator? ...Show me your hands.",
+    "Who taught you math?! Was it Santa? IT WAS SANTA.",
   ],
   /** {answer} is replaced with the right answer. */
   wrongAnswer: [
     "HA! Even my socks know that's wrong! It was {answer}!",
     "Wrong! It was {answer}! I'll add that to my Naughty Spreadsheet.",
     "It was {answer}, you festive failure!",
+    "Nope! It was {answer}. Want me to write it on a candy cane?",
+    "Bzzzt! {answer}! My clipboard never lies!",
+    "So close! ...No, not really. It was {answer}.",
+    "It was {answer}! Even the snowflakes knew that one!",
+    "Wrong-a-ding-dong! The answer was {answer}!",
   ],
   allLocksOpen: [
     {
@@ -190,7 +332,10 @@ export const SCRIPT = {
     },
   ],
   spare: [{ speaker: "santa", text: "FREEDOM! Okay, about your presents..." }],
-} as const satisfies Record<string, readonly Line[] | readonly string[] | string>;
+} as const satisfies Record<
+  string,
+  readonly Line[] | readonly string[] | readonly (readonly string[])[] | string
+>;
 
 export const MANIFEST = [
   "SHIPPING MANIFEST #2026-XMAS",
