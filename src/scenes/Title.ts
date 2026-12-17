@@ -29,7 +29,7 @@ export class Title extends Phaser.Scene {
     const start = (): void => {
       this.sound.play("menu_select");
       this.cameras.main.fadeOut(400);
-      this.cameras.main.once("camerafadeoutcomplete", () => this.scene.start("Battle"));
+      this.cameras.main.once("camerafadeoutcomplete", () => this.scene.start("Intro"));
     };
     this.input.keyboard?.once("keydown-Z", start);
     this.input.keyboard?.once("keydown-ENTER", start);

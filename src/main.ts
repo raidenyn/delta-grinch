@@ -4,9 +4,14 @@ import Phaser from "phaser";
 import { Boot } from "./scenes/Boot";
 import { Preload } from "./scenes/Preload";
 import { Title } from "./scenes/Title";
+import { Intro } from "./scenes/Intro";
 import { Battle } from "./scenes/Battle";
+import { FakeDeath } from "./scenes/FakeDeath";
+import { Ending } from "./scenes/Ending";
+import { NeedKeyboard } from "./scenes/NeedKeyboard";
+import { installGlobalKeys } from "./globalKeys";
 
-new Phaser.Game({
+const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: "game",
   width: 640,
@@ -15,5 +20,7 @@ new Phaser.Game({
   pixelArt: true,
   roundPixels: true,
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-  scene: [Boot, Preload, Title, Battle],
+  scene: [Boot, Preload, Title, Intro, Battle, FakeDeath, Ending, NeedKeyboard],
 });
+
+installGlobalKeys(game);

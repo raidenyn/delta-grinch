@@ -37,7 +37,18 @@ export class SnowGlobe {
   }
 
   setOpen(count: number): void {
-    this.locks.forEach((l, i) => l.setFrame(i < count ? 1 : 0));
+    this.locks.forEach((l, i) => {
+      const open = i < count;
+      l.setFrame(open ? 1 : 0).setAlpha(open ? 1 : 0.55);
+    });
+  }
+
+  /** The next lock glows before it flies off. */
+  glow(i: number): void {
+    const l = this.locks[i];
+    if (!l) return;
+    l.setTint(0xffff00);
+    l.scene.time.delayedCall(400, () => l.clearTint());
   }
 
   lockPosition(i: number): { x: number; y: number } {

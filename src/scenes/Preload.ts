@@ -1,6 +1,7 @@
 import Phaser from "phaser";
-import { SFX_KEYS } from "../audio";
+import { MUSIC_FILES, SFX_KEYS } from "../audio";
 import { debug, type SceneKey } from "../debug";
+import { isTouchOnly } from "../globalKeys";
 
 const SHEETS: readonly [string, number, number][] = [
   ["boss_ex_idle", 201, 224],
@@ -25,10 +26,10 @@ const IMAGES = [
 
 const SCENE_NAMES: Readonly<Record<SceneKey, string>> = {
   title: "Title",
-  intro: "Title",
+  intro: "Intro",
   battle: "Battle",
-  fakedeath: "Battle",
-  ending: "Battle",
+  fakedeath: "FakeDeath",
+  ending: "Ending",
 };
 
 export class Preload extends Phaser.Scene {
@@ -46,9 +47,18 @@ export class Preload extends Phaser.Scene {
     }
     for (const key of IMAGES) this.load.image(key, `img/${key}.png`);
     for (const key of SFX_KEYS) this.load.audio(key, `audio/sfx/${key}.wav`);
+    this.load.setPath("");
+    for (const [key, url] of Object.entries(MUSIC_FILES)) this.load.audio(key, url);
   }
 
   create(): void {
+    const g = this.make.graphics({}, false).fillStyle(0xffffff).fillRect(0, 0, 2, 2);
+    g.generateTexture("px", 2, 2);
+    g.destroy();
+    if (isTouchOnly()) {
+      this.scene.start("NeedKeyboard");
+      return;
+    }
     const target = debug().scene;
     this.scene.start(target ? SCENE_NAMES[target] : "Title");
   }

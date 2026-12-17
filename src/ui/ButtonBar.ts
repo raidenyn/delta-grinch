@@ -17,6 +17,7 @@ export class ButtonBar {
   private readonly heart: Phaser.GameObjects.Image;
   private index = 0;
   private active = false;
+  private mercyReady = false;
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -39,6 +40,12 @@ export class ButtonBar {
 
   setActive(active: boolean): void {
     this.active = active;
+    this.draw();
+  }
+
+  /** After all six locks: MERCY glows yellow (his name turned yellow). */
+  setMercyReady(ready: boolean): void {
+    this.mercyReady = ready;
     this.draw();
   }
 
@@ -66,7 +73,7 @@ export class ButtonBar {
   private draw(): void {
     this.frames.clear();
     BUTTONS.forEach((_, i) => {
-      const on = this.active && i === this.index;
+      const on = (this.active && i === this.index) || (this.mercyReady && i === BUTTONS.length - 1);
       this.frames.lineStyle(2, on ? COLORS.yellow : COLORS.orange);
       this.frames.strokeRect(this.cx(i) - W / 2, LAYOUT.buttonsY - H / 2, W, H);
       this.labels[i]?.setColor(on ? HEX.yellow : HEX.orange);

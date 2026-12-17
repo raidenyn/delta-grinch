@@ -120,6 +120,7 @@ export const SCRIPT = {
   mercyRun1: [
     { speaker: "narrator", text: "You offered MERCY. The Grinch is too busy gloating to notice." },
   ],
+  fightMiss: "HA! Missed me! My armor is too FAST!",
   fightReact: [
     "OW! That's my good cardboard!",
     "Ha! Barely a scratch! ...Okay, a medium scratch.",

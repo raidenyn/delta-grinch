@@ -1,5 +1,10 @@
 import Phaser from "phaser";
-import { ACTS, ITEMS, SCRIPT } from "../config";
+import { playMusic, setMusicRate, sfx } from "../audio";
+import { FightBar, slashEffect, type FightResult } from "../battle/FightBar";
+import { Soul, type Rect } from "../battle/Soul";
+import { WaveRunner } from "../battle/WaveRunner";
+import type { WaveOptions } from "../battle/patterns";
+import { ACTS, ITEMS, QUESTIONS, SCRIPT, SEEN_STORAGE_KEY } from "../config";
 import { debug } from "../debug";
 import {
   mercyEvent,
@@ -8,32 +13,53 @@ import {
   type BattleStateName,
 } from "../logic/battleMachine";
 import {
+  checkAnswer,
+  loadSeen,
+  markSeen,
+  pickQuestion,
+  saveSeen,
+  wrongDamage,
+} from "../logic/questions";
+import {
   allLocksOpen,
   applyFightHit,
   createState,
+  damagePlayer,
   fightDamage,
   isBossDown,
+  isPlayerDown,
+  lockFailed,
+  lockSolved,
+  registerMercy,
+  revivePlayer,
   useItem,
   type BattleState,
 } from "../logic/state";
-import type { ActId, ItemId, Line } from "../types";
+import { planLock, type LockPlan } from "../logic/tiers";
+import type { ActId, ItemId, Line, Question, WaveTier } from "../types";
 import { BossView } from "../ui/BossView";
 import { ButtonBar, type ButtonName } from "../ui/ButtonBar";
 import { ChoiceList } from "../ui/ChoiceList";
 import { DialogueBox } from "../ui/DialogueBox";
 import { HpBar } from "../ui/HpBar";
 import { onKeys, type Key } from "../ui/keys";
+import { MathLock } from "../ui/MathLock";
 import { SnowGlobe } from "../ui/SnowGlobe";
-import { sfx } from "../audio";
+import { FONT_UI, HEX, LAYOUT, textStyle } from "../ui/theme";
 
 export interface BattleInit {
   readonly state?: BattleState;
 }
 
 const ACT_IDS: readonly ActId[] = ["check", "santa", "mock", "snack"];
+const ARENA: Rect = { x: 240, y: 236, w: 160, h: 156 };
 
 function pick<T>(list: readonly T[]): T {
   return list[Math.floor(Math.random() * list.length)] as T;
+}
+
+function grinch(text: string, mood: Line["mood"] = "smug"): Line {
+  return { speaker: "grinch", mood, text };
 }
 
 export class Battle extends Phaser.Scene {
@@ -45,8 +71,18 @@ export class Battle extends Phaser.Scene {
   private hp!: HpBar;
   private globe!: SnowGlobe;
   private boss!: BossView;
+  private soul!: Soul;
+  private waves!: WaveRunner;
+  private fightBar!: FightBar;
+  private mathLock!: MathLock;
   private lastAct: ActId = "check";
   private lastItem: ItemId = "noodles";
+  private lastFight: FightResult = { hit: false, crit: false };
+  private lastWasFight = false;
+  private plan: LockPlan | null = null;
+  private question: Question | null = null;
+  private lastCorrect = false;
+  private seen: string[] = [];
 
   constructor() {
     super("Battle");
@@ -54,15 +90,16 @@ export class Battle extends Phaser.Scene {
 
   init(data: BattleInit): void {
     this.s = data.state ?? this.debugState();
+    this.current = "INTRO_LINE";
   }
 
   private debugState(): BattleState {
     const d = debug();
-    const base = createState(d.run ?? 1);
-    return { ...base, locksOpen: d.locks ?? 0 };
+    return { ...createState(d.run ?? 1), locksOpen: d.locks ?? 0 };
   }
 
   create(): void {
+    this.cameras.main.fadeIn(300);
     this.add.image(320, 240, "battle_bg").setAlpha(0.35);
     this.add.rectangle(0, 396, 640, 84, 0x000000).setOrigin(0);
     this.boss = new BossView(this);
@@ -75,16 +112,43 @@ export class Battle extends Phaser.Scene {
     this.buttons = new ButtonBar(this, (b) => {
       this.onButton(b);
     });
+    this.soul = new Soul(this);
+    this.fightBar = new FightBar(this);
+    this.mathLock = new MathLock(this, this.dialogue, this.globe);
+    this.waves = new WaveRunner({
+      scene: this,
+      soul: this.soul,
+      box: () => this.dialogue.rect,
+      morphBox: (to, ms) => this.dialogue.morph(to, ms),
+      glitch: (on) => {
+        this.dialogue.setGlitch(on);
+      },
+      onHit: (dmg) => this.onHit(dmg),
+    });
+    this.seen = loadSeen(this.storage(), SEEN_STORAGE_KEY);
     onKeys(this, (k) => {
       this.routeKey(k);
     });
+    this.refreshSpareHint();
+    playMusic(this, this.s.run === 1 ? "music_run1" : "music_run2");
     this.enter("INTRO_LINE");
   }
 
+  update(_time: number, delta: number): void {
+    this.waves.update(Math.min(delta, 50));
+  }
+
+  private storage(): Storage | undefined {
+    try {
+      return window.localStorage;
+    } catch {
+      return undefined;
+    }
+  }
+
   private routeKey(k: Key): void {
-    if (this.choices.handleKey(k)) return;
-    if (this.buttons.handleKey(k)) return;
-    this.dialogue.handleKey(k);
+    const handlers = [this.mathLock, this.fightBar, this.choices, this.buttons, this.dialogue];
+    for (const h of handlers) if (h.handleKey(k)) return;
   }
 
   private fire(event: BattleEvent): void {
@@ -103,26 +167,23 @@ export class Battle extends Phaser.Scene {
     MENU: () => {
       this.showFlavor();
     },
-    FIGHT_BAR: () => this.fightStub(),
-    BOSS_REACT: () =>
-      this.sayThen([{ speaker: "grinch", mood: "angry", text: pick(SCRIPT.fightReact) }]),
+    FIGHT_BAR: () => this.fight(),
+    BOSS_REACT: () => this.sayThen([this.reactLine()]),
     ACT_MENU: () => this.actMenu(),
     ACT_TEXT: () => this.sayThen(ACTS[this.lastAct].lines),
     ITEM_MENU: () => this.itemMenu(),
     ITEM_TEXT: () => this.itemText(),
     MERCY_FAIL_TEXT: () => this.sayThen(SCRIPT.mercyRun1),
-    LOCK_INTRO_LINE: () =>
-      this.sayThen([{ speaker: "grinch", mood: "smug", text: SCRIPT.lockIntro }]),
-    LOCK_WAVE: () => this.waveStub(),
-    MATH_LOCK: () => this.sayThen([{ speaker: "narrator", text: "(Math locks arrive in M5.)" }]),
-    LOCK_RESULT: () => {
-      this.fire("DONE");
+    LOCK_INTRO_LINE: () => this.lockIntro(),
+    LOCK_WAVE: () => this.wave(this.plan?.tier ?? 1, { finale: this.plan?.finale ?? false }),
+    MATH_LOCK: () => this.askQuestion(),
+    LOCK_RESULT: () => this.lockResult(),
+    WAVE: () => this.wave(this.turnWaveTier()),
+    SOUL_BREAK: () => this.soulBreak(),
+    SPARE: () => this.spare(),
+    BOSS_DOWN: () => {
+      this.bossDown();
     },
-    WAVE: () => this.waveStub(),
-    SOUL_BREAK: () => this.sayThen(SCRIPT.soulBreak),
-    SPARE: () => this.sayThen(SCRIPT.spare),
-    BOSS_DOWN: () =>
-      this.sayThen([{ speaker: "narrator", text: "(He's down! The fake death arrives in M4.)" }]),
   };
 
   private async sayThen(lines: readonly Line[]): Promise<void> {
@@ -131,13 +192,19 @@ export class Battle extends Phaser.Scene {
   }
 
   private showFlavor(): void {
-    const text =
-      this.s.run === 1 ? "The Grinch adjusts his cardboard armor." : "Santa knocks on the glass.";
+    const text = allLocksOpen(this.s)
+      ? "The Grinch can't look you in the eye. Maybe show some MERCY?"
+      : pick([
+          "The Grinch adjusts his cardboard armor.",
+          "Santa knocks on the glass.",
+          "Smells like tape and gingerbread.",
+        ]);
     void this.dialogue.show({ speaker: "narrator", text });
   }
 
   private onButton(b: ButtonName): void {
     this.dialogue.clear();
+    this.lastWasFight = b === "FIGHT";
     const events: Record<ButtonName, BattleEvent> = {
       FIGHT: "PICK_FIGHT",
       ACT: "PICK_ACT",
@@ -147,6 +214,44 @@ export class Battle extends Phaser.Scene {
     this.fire(events[b]);
   }
 
+  // ---- FIGHT ----
+  private async fight(): Promise<void> {
+    this.lastFight = await this.fightBar.run(this.dialogue.rect);
+    if (this.lastFight.hit) await this.landHit(this.lastFight.crit);
+    else this.missText();
+    this.fire(isBossDown(this.s) ? "BOSS_DEAD" : "DONE");
+  }
+
+  private async landHit(crit: boolean): Promise<void> {
+    const { x, y } = LAYOUT.boss;
+    sfx(this, "slash");
+    await slashEffect(this, x, y, crit);
+    sfx(this, crit ? "crit" : "hit");
+    const before = this.s.bossHp;
+    this.s = applyFightHit(this.s, crit);
+    await this.boss.hit(fightDamage(crit), crit, before, this.s.bossHp);
+  }
+
+  private missText(): void {
+    const t = this.add
+      .text(LAYOUT.boss.x, 60, "MISS", textStyle(18, HEX.gray, FONT_UI))
+      .setOrigin(0.5);
+    this.tweens.add({
+      targets: t,
+      alpha: 0,
+      delay: 700,
+      duration: 300,
+      onComplete: () => {
+        t.destroy();
+      },
+    });
+  }
+
+  private reactLine(): Line {
+    return this.lastFight.hit ? grinch(pick(SCRIPT.fightReact), "angry") : grinch(SCRIPT.fightMiss);
+  }
+
+  // ---- ACT / ITEM ----
   private async actMenu(): Promise<void> {
     const i = await this.choices.open(ACT_IDS.map((id) => ({ label: ACTS[id].name })));
     if (i === null) {
@@ -180,20 +285,114 @@ export class Battle extends Phaser.Scene {
     await this.sayThen([{ speaker: "narrator", text: ITEMS[this.lastItem].text }]);
   }
 
-  // --- stubs replaced in M3 ---
-  private async fightStub(): Promise<void> {
-    const crit = Math.random() < 0.3;
-    const before = this.s.bossHp;
-    this.s = applyFightHit(this.s, crit);
-    sfx(this, crit ? "crit" : "hit");
-    await this.boss.hit(fightDamage(crit), crit, before, this.s.bossHp);
-    this.fire(isBossDown(this.s) ? "BOSS_DEAD" : "DONE");
+  // ---- dodge waves ----
+  private turnWaveTier(): WaveTier {
+    const forced = debug().tier;
+    if (forced !== null) return forced;
+    return this.s.run === 1 || this.lastWasFight ? 0 : 1;
   }
 
-  private async waveStub(): Promise<void> {
-    await this.dialogue.say([
-      { speaker: "narrator", text: "(The Grinch attacks! Dodging arrives in M3.)" },
-    ]);
+  private async wave(tier: WaveTier, opts: WaveOptions = {}): Promise<void> {
+    const t = debug().tier ?? tier;
+    this.dialogue.clear();
+    await this.dialogue.morph(ARENA);
+    this.soul.show(ARENA.x + ARENA.w / 2, ARENA.y + ARENA.h / 2);
+    setMusicRate(t >= 3 ? 1.06 : 1);
+    const result = await this.waves.run(t, opts);
+    setMusicRate(1);
+    if (result === "dead") return;
+    this.soul.hide();
+    await this.dialogue.morph(LAYOUT.box);
     this.fire("DONE");
+  }
+
+  private onHit(damage: number): boolean {
+    if (debug().god) return false;
+    sfx(this, "hurt");
+    this.cameras.main.shake(120, 0.004);
+    this.s = damagePlayer(this.s, damage);
+    this.hp.set(this.s.playerHp);
+    if (isPlayerDown(this.s)) this.fire("PLAYER_DEAD");
+    return isPlayerDown(this.s);
+  }
+
+  private async soulBreak(): Promise<void> {
+    sfx(this, "soul_break");
+    this.soul.sprite.setFrame(1);
+    this.cameras.main.shake(300, 0.01);
+    await new Promise((r) => this.time.delayedCall(900, r));
+    this.soul.hide();
+    await this.dialogue.morph(LAYOUT.box);
+    await this.dialogue.say(SCRIPT.soulBreak);
+    this.s = revivePlayer(this.s);
+    this.hp.set(this.s.playerHp);
+    sfx(this, "heal");
+    this.fire("DONE");
+  }
+
+  // ---- MERCY: math locks ----
+  private async lockIntro(): Promise<void> {
+    this.plan = planLock(this.s);
+    this.s = registerMercy(this.s);
+    const lines: Line[] = [];
+    if (this.plan.taunt === 1) lines.push(...SCRIPT.taunt1);
+    if (this.plan.taunt === 2) lines.push(...SCRIPT.taunt2);
+    if (this.plan.cooldown) lines.push(...SCRIPT.cooldown);
+    lines.push(grinch(SCRIPT.lockIntro));
+    await this.sayThen(lines);
+  }
+
+  private async askQuestion(): Promise<void> {
+    const plan = this.plan ?? planLock(this.s);
+    const q = pickQuestion(QUESTIONS, plan.tier, this.seen);
+    this.question = q;
+    this.seen = markSeen(this.seen, q.id);
+    saveSeen(this.storage(), SEEN_STORAGE_KEY, this.seen);
+    const typed = await this.mathLock.ask(q, plan.lockIndex);
+    this.lastCorrect = checkAnswer(q, typed);
+    this.fire("DONE");
+  }
+
+  private async lockResult(): Promise<void> {
+    const q = this.question;
+    const plan = this.plan;
+    if (!q || !plan) return;
+    if (this.lastCorrect) await this.lockOpened(plan.lockIndex);
+    else await this.lockWrong(q);
+    this.fire(isPlayerDown(this.s) ? "PLAYER_DEAD" : "DONE");
+  }
+
+  private async lockOpened(lockIndex: number): Promise<void> {
+    await this.mathLock.open(lockIndex);
+    this.s = lockSolved(this.s);
+    this.globe.setOpen(this.s.locksOpen);
+    await this.dialogue.say([grinch(pick(SCRIPT.lockOpened), "sweating")]);
+    if (!allLocksOpen(this.s)) return;
+    this.refreshSpareHint();
+    await this.dialogue.say(SCRIPT.allLocksOpen);
+  }
+
+  private async lockWrong(q: Question): Promise<void> {
+    await this.mathLock.fail();
+    this.s = lockFailed(this.s, debug().god ? 0 : wrongDamage(q.tier));
+    this.hp.set(this.s.playerHp);
+    sfx(this, "hurt");
+    await this.dialogue.say([
+      grinch(pick(SCRIPT.wrongAnswer).replace("{answer}", String(q.answer)), "smug"),
+    ]);
+  }
+
+  private refreshSpareHint(): void {
+    this.buttons.setMercyReady(allLocksOpen(this.s));
+  }
+
+  private async spare(): Promise<void> {
+    await this.dialogue.say(SCRIPT.spare);
+    this.cameras.main.fadeOut(600, 255, 255, 255);
+    this.cameras.main.once("camerafadeoutcomplete", () => this.scene.start("Ending"));
+  }
+
+  private bossDown(): void {
+    this.time.delayedCall(400, () => this.scene.start("FakeDeath", { state: this.s }));
   }
 }
