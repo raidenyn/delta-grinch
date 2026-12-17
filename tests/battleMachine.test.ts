@@ -13,17 +13,16 @@ describe("battle machine", () => {
     expect(nextState("FIGHT_BAR", "BOSS_DEAD")).toBe("BOSS_DOWN");
   });
 
-  it("run 2 MERCY: line → wave → lock → result → menu", () => {
-    expect(nextState("MENU", mercyEvent(2, false))).toBe("LOCK_INTRO_LINE");
+  it("MERCY: line → wave → lock → result → menu", () => {
+    expect(nextState("MENU", mercyEvent(false))).toBe("LOCK_INTRO_LINE");
     expect(nextState("LOCK_INTRO_LINE", "DONE")).toBe("LOCK_WAVE");
     expect(nextState("LOCK_WAVE", "DONE")).toBe("MATH_LOCK");
     expect(nextState("MATH_LOCK", "DONE")).toBe("LOCK_RESULT");
     expect(nextState("LOCK_RESULT", "DONE")).toBe("MENU");
   });
 
-  it("MERCY fails in run 1 and spares once all locks are open", () => {
-    expect(nextState("MENU", mercyEvent(1, false))).toBe("MERCY_FAIL_TEXT");
-    expect(nextState("MENU", mercyEvent(2, true))).toBe("SPARE");
+  it("MERCY spares once all locks are open", () => {
+    expect(nextState("MENU", mercyEvent(true))).toBe("SPARE");
   });
 
   it("menus can go back; player death breaks the soul", () => {

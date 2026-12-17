@@ -37,11 +37,11 @@ describe("boss damage", () => {
 });
 
 describe("resurrect", () => {
-  it("restarts in run 2 with full HP, no locks, all items, one more death", () => {
+  it("restarts in run 2 with full HP and items, keeps opened locks, one more death", () => {
     let s = applyFightHit(createState(1), true);
     s = { ...useItem(damagePlayer(s, 15), "pizza"), locksOpen: 3 };
     const r = resurrect(s);
-    expect(r).toEqual({ ...createState(2), deaths: 1 });
+    expect(r).toEqual({ ...createState(2), deaths: 1, locksOpen: 3 });
   });
 });
 

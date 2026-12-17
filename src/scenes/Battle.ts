@@ -209,7 +209,7 @@ export class Battle extends Phaser.Scene {
       FIGHT: "PICK_FIGHT",
       ACT: "PICK_ACT",
       ITEM: "PICK_ITEM",
-      MERCY: mercyEvent(this.s.run, allLocksOpen(this.s)),
+      MERCY: mercyEvent(allLocksOpen(this.s)),
     };
     this.fire(events[b]);
   }

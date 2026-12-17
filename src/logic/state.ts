@@ -49,9 +49,9 @@ export function isBossDown(s: BattleState): boolean {
   return s.bossHp <= 0;
 }
 
-/** After a fake death: back to full, Run 2, nothing kept but the death count. */
+/** After a fake death: back to full HP and items in Run 2; opened locks are kept. */
 export function resurrect(s: BattleState): BattleState {
-  return createState(2, s.deaths + 1);
+  return { ...createState(2, s.deaths + 1), locksOpen: s.locksOpen };
 }
 
 export function damagePlayer(s: BattleState, amount: number): BattleState {

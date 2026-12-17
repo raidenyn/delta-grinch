@@ -67,8 +67,10 @@ export function nextState(state: BattleStateName, event: BattleEvent): BattleSta
   return TRANSITIONS[state][event] ?? null;
 }
 
-/** Which MENU event a MERCY press becomes. */
-export function mercyEvent(run: 1 | 2, allOpen: boolean): BattleEvent {
-  if (run === 1) return "PICK_MERCY_FAIL";
+/**
+ * Which MENU event a MERCY press becomes. Math locks open from Run 1 on (Raiden,
+ * 2026-12-17); the old Run 1 "MERCY fails" joke is kept in the table but unused.
+ */
+export function mercyEvent(allOpen: boolean): BattleEvent {
   return allOpen ? "PICK_SPARE" : "PICK_MERCY_LOCK";
 }
