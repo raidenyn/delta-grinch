@@ -37,5 +37,6 @@ export function textStyle(
   color: string = HEX.white,
   family: string = FONT_TEXT,
 ): Phaser.Types.GameObjects.Text.TextStyle {
-  return { fontFamily: family, fontSize: `${String(size)}px`, color };
+  // Text is drawn at 3x and smoothed, so it stays sharp when the 640x480 canvas is scaled up.
+  return { fontFamily: family, fontSize: `${String(size)}px`, color, resolution: 3 };
 }

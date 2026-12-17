@@ -4,7 +4,7 @@ import type { Question } from "../types";
 import type { DialogueBox } from "./DialogueBox";
 import { digitOf, type Key } from "./keys";
 import type { SnowGlobe } from "./SnowGlobe";
-import { FONT_UI, HEX, textStyle } from "./theme";
+import { FONT_UI, HEX, LAYOUT, textStyle } from "./theme";
 
 const MAX_DIGITS = 6;
 
@@ -27,9 +27,10 @@ export class MathLock {
   }
 
   async ask(q: Question, lockIndex: number): Promise<string> {
+    await this.dialogue.morph({ ...LAYOUT.box, y: LAYOUT.box.y - 20, h: LAYOUT.box.h + 20 }, 200);
     await this.flyLockIn(lockIndex);
-    this.dialogue.rightPad = 56;
-    await this.dialogue.show({ speaker: "narrator", text: q.text });
+    this.dialogue.rightPad = 48;
+    await this.dialogue.show({ speaker: "narrator", text: q.text, style: "math" });
     this.typed = "";
     const answer = new Promise<string>((r) => (this.resolve = r));
     this.renderAnswer();
@@ -114,7 +115,7 @@ export class MathLock {
       duration: 450,
       ease: "Quad.in",
     });
-    this.cleanup();
+    await this.cleanup();
   }
 
   /** Wrong: answer crumbles, box shakes. */
@@ -124,14 +125,15 @@ export class MathLock {
     this.scene.cameras.main.shake(250, 0.008);
     this.dialogue.flashRed();
     await this.tweenP({ targets: this.answer, alpha: 0, y: this.answer.y + 12, duration: 500 });
-    this.cleanup();
+    await this.cleanup();
   }
 
-  private cleanup(): void {
+  private cleanup(): Promise<void> {
     this.dialogue.rightPad = 0;
     this.lock?.destroy();
     this.lock = null;
     this.answer.setVisible(false).setAlpha(1).setColor(HEX.yellow);
+    return this.dialogue.morph(LAYOUT.box, 200);
   }
 
   private sparkle(x: number, y: number): void {

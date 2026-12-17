@@ -36,7 +36,7 @@ export const TIER_TABLE: readonly (readonly [QuizTier, QuizTier])[] = [
 export const TAUNT_AT: Readonly<Partial<Record<number, 1 | 2>>> = { 2: 1, 4: 2 };
 
 /** HP lost on a wrong answer, by question tier. */
-export const WRONG_DAMAGE: Readonly<Record<QuizTier, number>> = { 1: 2, 2: 3, 3: 4, 4: 5 };
+export const WRONG_DAMAGE: Readonly<Record<QuizTier, number>> = { 1: 5, 2: 5, 3: 5, 4: 5 };
 
 /** Wrong answers on the same lock before its next question drops one tier. */
 export const MISSES_PER_TIER_DROP = 2;

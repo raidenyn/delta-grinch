@@ -50,7 +50,7 @@ describe("answers", () => {
     expect(parseAnswer("2a")).toBeNull();
   });
   it("wrong-answer damage by tier", () => {
-    expect([1, 2, 3, 4].map((t) => wrongDamage(t as 1 | 2 | 3 | 4))).toEqual([2, 3, 4, 5]);
+    expect([1, 2, 3, 4].map((t) => wrongDamage(t as 1 | 2 | 3 | 4))).toEqual([5, 5, 5, 5]);
   });
 });
 

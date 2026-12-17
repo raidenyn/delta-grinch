@@ -21,4 +21,6 @@ export interface Line {
   readonly speaker: Speaker;
   readonly text: string;
   readonly mood?: Mood;
+  /** "math" uses a font whose digits are easy to tell apart. */
+  readonly style?: "math";
 }
