@@ -1,0 +1,26 @@
+import type Phaser from "phaser";
+
+/** M mutes everything, F toggles fullscreen. Works in every scene. */
+export function installGlobalKeys(game: Phaser.Game): void {
+  window.addEventListener("keydown", (e) => {
+    if (e.repeat) return;
+    if (e.key === "m" || e.key === "M") game.sound.mute = !game.sound.mute;
+    if (e.key === "f" || e.key === "F") toggleFullscreen(game);
+  });
+}
+
+function toggleFullscreen(game: Phaser.Game): void {
+  try {
+    game.scale.toggleFullscreen();
+  } catch {
+    // Fullscreen can be refused (e.g. inside a sandboxed frame); the game still works.
+  }
+}
+
+/** Touch-only devices can't play: keyboard required. */
+export function isTouchOnly(): boolean {
+  return (
+    window.matchMedia("(pointer: coarse)").matches &&
+    !window.matchMedia("(any-pointer: fine)").matches
+  );
+}

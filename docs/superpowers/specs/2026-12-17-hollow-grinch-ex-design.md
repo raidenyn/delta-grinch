@@ -109,8 +109,8 @@ A tiny "Z = confirm · X = back · arrows = move" hint shows on the title screen
 
 ### Player HP reaching 0 **[Claude's call]**
 The Gemini plan doesn't cover this. Proposal: screen cracks, short sad jingle,
-Santa says "Get up, kid. The cookies are counting on you." She restarts the
-**current turn** with full HP. No progress is lost.
+Santa says "Get up, kid. The cookies are counting on you." ~~She restarts the current turn with full HP.~~
+**Changed by Raiden 2026-12-17:** the fight starts over: full HP, all items, all locks shut.
 
 ## 6. Story flow
 
@@ -130,7 +130,8 @@ Black screen, typing blips. Cloaked figure drops in, sheds the cloak, title card
 - FIGHT is the default selection. 5 hits = 250 HP = knockout.
 - Waves are short and gentle (4–5 s, slow candy canes, wide gaps, 1 HP).
 - Santa gives no hints; he only waves or knocks on the glass.
-- MERCY in Run 1: "You offered MERCY. The Grinch is too busy gloating to notice."
+- ~~MERCY in Run 1 fails~~ **Changed by Raiden 2026-12-17:** MERCY opens the math locks
+  from Run 1 on. Opened locks are kept through a fake death and [RESURRECT].
 
 **Fake-out death:** music cuts to silence. Armor falls off. He slumps and types
 slowly:
