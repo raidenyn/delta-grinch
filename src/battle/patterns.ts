@@ -79,12 +79,25 @@ function giftRow(api: WaveApi, i: number, speed: number): void {
   }
 }
 
+const SLASH_TELEGRAPH_MS = 550;
+/** BossView.swing() wind-up before the lunge: start it this early so the lunge meets the cane. */
+const SWING_WINDUP_MS = 140;
+
 /** Candy-cane "nail slash": flashes at the edge, then strikes across fast. */
 function slash(api: WaveApi): void {
   const b = api.box();
   const y = b.y + 12 + api.rng() * (b.h - 24);
-  api.strike();
-  api.spawn({ texture: "bullet_cane", x: b.x + 10, y, vx: 380, angle: 90, telegraphMs: 550 });
+  api.after(SLASH_TELEGRAPH_MS - SWING_WINDUP_MS, () => {
+    api.strike();
+  });
+  api.spawn({
+    texture: "bullet_cane",
+    x: b.x + 10,
+    y,
+    vx: 380,
+    angle: 90,
+    telegraphMs: SLASH_TELEGRAPH_MS,
+  });
 }
 
 function homingLabel(api: WaveApi, i: number): void {

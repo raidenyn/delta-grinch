@@ -17,6 +17,7 @@ export const SFX_KEYS = [
   "glass_break",
   "heart_grow",
   "stamp",
+  "music_box",
   "blip_narrator",
   "blip_grinch",
   "blip_grinch_1",

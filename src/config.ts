@@ -8,6 +8,9 @@ export const GIFT_SPOT: GiftSpot = "suitcase";
 
 export const PLAYER = { maxHp: 20, invulnMs: 1000, speed: 120 } as const;
 
+/** Her name, used in a few lines and on the manifest. */
+export const PLAYER_NAME = "Veronika";
+
 export const BOSS = {
   name: "THE HOLLOW GRINCH (EX)",
   maxHp: 250,
@@ -31,6 +34,24 @@ export const TIER_TABLE: readonly (readonly [QuizTier, QuizTier])[] = [
   [3, 4],
   [3, 4],
 ];
+
+/**
+ * EX+ (unlocked after the first full clear): no intro, harder lock tiers (T4 from lock 3),
+ * a tougher boss. The first playthrough keeps the tables above.
+ */
+export const EX_PLUS = {
+  bossMaxHp: 300,
+  /** FIGHT hits that knock him out in EX+ (6 × 50 = 300). */
+  hitsToKill: 6,
+  tierTable: [
+    [1, 2],
+    [2, 3],
+    [3, 4],
+    [3, 4],
+    [4, 4],
+    [4, 4],
+  ] as readonly (readonly [QuizTier, QuizTier])[],
+} as const;
 
 /** Taunt shown before a lock when she didn't fight first (lock index → taunt). */
 export const TAUNT_AT: Readonly<Partial<Record<number, 1 | 2>>> = { 2: 1, 4: 2 };
@@ -113,6 +134,12 @@ export const ACTS: Readonly<
       [{ speaker: "santa", text: "I've been stuck in here since Tuesday. Is it New Year yet?" }],
       [{ speaker: "santa", text: "Ho ho... ho? Could someone shake the globe? I'm bored." }],
       [{ speaker: "santa", text: "Each lock on this globe is a math question. You've got this!" }],
+      [
+        {
+          speaker: "santa",
+          text: `${PLAYER_NAME}! Over here! Don't let the green guy see me waving!`,
+        },
+      ],
     ],
   },
   mock: {
@@ -182,11 +209,31 @@ export const ACTS: Readonly<
 
 export const SCRIPT = {
   intro: [
-    { speaker: "grinch", mood: "smug", text: "So you beat me in Hallownest last year?" },
+    {
+      speaker: "grinch",
+      mood: "smug",
+      text: `So, ${PLAYER_NAME}... you beat me in Hallownest last year?`,
+    },
     {
       speaker: "grinch",
       mood: "angry",
       text: "Let's settle this PROPERLY! My taped-up armor is INVINCIBLE!",
+    },
+  ],
+  /** Back after a reload (Continue on the title screen). */
+  continued: [
+    {
+      speaker: "grinch",
+      mood: "smug",
+      text: "Oh, you're BACK? Good. I used the break to re-tape EVERYTHING.",
+    },
+  ],
+  /** First line of an EX+ replay (no intro). */
+  exPlusIntro: [
+    {
+      speaker: "grinch",
+      mood: "angry",
+      text: `YOU again, ${PLAYER_NAME}?! Fine. EX+ MODE. Extra tape. Extra HP. EXTRA MATH.`,
     },
   ],
   run2Intro: [
@@ -271,7 +318,9 @@ export const SCRIPT = {
   santaHint: [
     { speaker: "santa", text: "Kid. Maybe stop hitting the green guy and try being... nice?" },
   ],
-  soulBreak: [{ speaker: "santa", text: "Get up, kid. The cookies are counting on you." }],
+  soulBreak: [
+    { speaker: "santa", text: `Get up, ${PLAYER_NAME}! The cookies are counting on you.` },
+  ],
   /** {n} is replaced with the lock number (1..6). */
   lockIntro: [
     "Let's see you crack THIS!",
@@ -312,6 +361,7 @@ export const SCRIPT = {
     "Click. I hate that sound now.",
     "Are you using a calculator? ...Show me your hands.",
     "Who taught you math?! Was it Santa? IT WAS SANTA.",
+    `Okay, ${PLAYER_NAME}, that one was actually impressive. DON'T tell anyone I said that.`,
   ],
   /** {answer} is replaced with the right answer. */
   wrongAnswer: [
@@ -323,6 +373,7 @@ export const SCRIPT = {
     "So close! ...No, not really. It was {answer}.",
     "It was {answer}! Even the snowflakes knew that one!",
     "Wrong-a-ding-dong! The answer was {answer}!",
+    `It was {answer}! Write that down, ${PLAYER_NAME}. On your HAND.`,
   ],
   allLocksOpen: [
     {
@@ -331,19 +382,32 @@ export const SCRIPT = {
       text: "Six locks... you opened all six... Nobody ever tried that hard to talk to me.",
     },
   ],
-  spare: [{ speaker: "santa", text: "FREEDOM! Okay, about your presents..." }],
+  spare: [
+    { speaker: "santa", text: `FREEDOM! Thank you, ${PLAYER_NAME}! Okay, about your presents...` },
+  ],
 } as const satisfies Record<
   string,
   readonly Line[] | readonly string[] | readonly (readonly string[])[] | string
 >;
 
-export const MANIFEST = [
+/**
+ * Gifts listed on the shipping manifest, one line each (name up to ~26 characters).
+ * Empty for now (Raiden hasn't decided); e.g. { name: "LEGO SET", qty: 1 }.
+ */
+export const MANIFEST_GIFTS: readonly { readonly name: string; readonly qty: number }[] = [];
+
+const dots = (label: string, width: number): string =>
+  label + " " + ".".repeat(Math.max(3, width - label.length - 1));
+
+export const MANIFEST: readonly string[] = [
   "SHIPPING MANIFEST #NY-2027",
+  `${dots("TO:", 17)} ${PLAYER_NAME.toUpperCase()}`,
   "STATUS: ......... SAFE & SOUND",
   "DESTINATION: .... BANGKOK (HOME)",
+  ...MANIFEST_GIFTS.map((g) => `  ${dots(g.name, 28)} x${String(g.qty)}`),
   "NOTE: Too big for luggage. All main gifts",
   "are waiting for you back home!",
-] as const;
+];
 
 export const RIDDLES: Readonly<Record<GiftSpot, readonly string[]>> = {
   suitcase: [
@@ -386,8 +450,39 @@ export const RIDDLES: Readonly<Record<GiftSpot, readonly string[]>> = {
 export const END_CARD = {
   title: "THE END",
   line: "Happy New Year from the Grinch (who is now on the Nice list, probably)",
-  credits: "Made by Dad",
+  credits: "Made by Dad · Tested by Mom · Inspired by Nika",
 } as const;
+
+export const PAUSE_TEXT = {
+  title: "PAUSED",
+  hint: "P, Esc or Z: continue",
+} as const;
+
+/** Title screen menu labels. */
+export const TITLE_MENU = {
+  continue: "CONTINUE",
+  newGame: "NEW GAME",
+  newGameExPlus: "NEW GAME (EX+)",
+  hint: "Z = confirm · X = back · arrows = move · P = pause · M = mute · F = fullscreen",
+} as const;
+
+/** "Naughty/Nice report card" shown after THE END. */
+export const REPORT = {
+  title: "NAUGHTY / NICE REPORT CARD",
+  locks: "Locks opened",
+  wrong: "Wrong answers",
+  soulBreaks: "Times knocked out",
+  fakeDeaths: "Times the Grinch 'died'",
+  perfect: "PERFECT! 6/6 with zero mistakes. Santa adds you to the SUPER-NICE list!",
+  nice: "Verdict: NICE. Santa is very proud. The Grinch is... also a little proud.",
+  chaotic: "Verdict: NICE (with a sprinkle of chaos). The gifts are safe anyway!",
+  again: "Z: play again in EX+ mode",
+} as const;
+
+/** localStorage key for the saved battle (Continue after a reload). */
+export const SAVE_STORAGE_KEY = "hollow-grinch-save";
+/** localStorage key set after the first full clear (unlocks EX+). */
+export const CLEARED_STORAGE_KEY = "hollow-grinch-cleared";
 
 /** localStorage key for question IDs she has already seen (across replays). */
 export const SEEN_STORAGE_KEY = "hollow-grinch-seen-questions";
