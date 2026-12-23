@@ -1,4 +1,5 @@
 import {
+  EX_PLUS,
   FIGHT_WAVE_TIERS,
   LOCK_COUNT,
   MISSES_PER_TIER_DROP,
@@ -29,9 +30,10 @@ function clampTier(n: number): QuizTier {
 /** Tier for lock `lockIndex` (0-based) given what happened before it. */
 export function tierFor(
   lockIndex: number,
-  s: Pick<BattleState, "foughtBeforeLock" | "wrongOnLock">,
+  s: Pick<BattleState, "foughtBeforeLock" | "wrongOnLock"> & Partial<Pick<BattleState, "mode">>,
 ): QuizTier {
-  const row = TIER_TABLE[Math.min(lockIndex, LOCK_COUNT - 1)] ?? [1, 1];
+  const table = s.mode === "explus" ? EX_PLUS.tierTable : TIER_TABLE;
+  const row = table[Math.min(lockIndex, LOCK_COUNT - 1)] ?? [1, 1];
   const base = s.foughtBeforeLock ? row[0] : row[1];
   return clampTier(base - Math.floor(s.wrongOnLock / MISSES_PER_TIER_DROP));
 }

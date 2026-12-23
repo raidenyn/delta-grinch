@@ -4,7 +4,16 @@ import { FightBar, slashEffect, type FightResult } from "../battle/FightBar";
 import { Soul, type Rect } from "../battle/Soul";
 import { WaveRunner } from "../battle/WaveRunner";
 import type { WaveOptions } from "../battle/patterns";
-import { ACTS, BOSS_ATTACK_ANIM_TIER, ITEMS, QUESTIONS, SCRIPT, SEEN_STORAGE_KEY } from "../config";
+import {
+  ACTS,
+  BOSS_ATTACK_ANIM_TIER,
+  CLEARED_STORAGE_KEY,
+  ITEMS,
+  QUESTIONS,
+  SAVE_STORAGE_KEY,
+  SCRIPT,
+  SEEN_STORAGE_KEY,
+} from "../config";
 import { debug } from "../debug";
 import {
   mercyEvent,
@@ -23,6 +32,7 @@ import {
 import {
   allLocksOpen,
   applyFightHit,
+  bossMaxHp,
   createState,
   damagePlayer,
   fightDamage,
@@ -36,6 +46,7 @@ import {
   type BattleState,
 } from "../logic/state";
 import { Deck } from "../logic/deck";
+import { writeFlag, writeSave } from "../logic/save";
 import { planLock, turnWaveTier, type LockPlan } from "../logic/tiers";
 import type { ActId, ItemId, Line, Question, WaveTier } from "../types";
 import { BossView } from "../ui/BossView";
@@ -45,11 +56,14 @@ import { DialogueBox } from "../ui/DialogueBox";
 import { HpBar } from "../ui/HpBar";
 import { onKeys, type Key } from "../ui/keys";
 import { MathLock } from "../ui/MathLock";
+import { PauseOverlay } from "../ui/PauseOverlay";
 import { SnowGlobe } from "../ui/SnowGlobe";
 import { FONT_UI, HEX, LAYOUT, textStyle } from "../ui/theme";
 
 export interface BattleInit {
   readonly state?: BattleState;
+  /** Continued from a save after a reload. */
+  readonly resumed?: boolean;
 }
 
 const ACT_IDS: readonly ActId[] = ["check", "santa", "mock", "snack"];
@@ -81,6 +95,8 @@ export class Battle extends Phaser.Scene {
   private question: Question | null = null;
   private lastCorrect = false;
   private seen: string[] = [];
+  private resumed = false;
+  private pause!: PauseOverlay;
 
   constructor() {
     super("Battle");
@@ -88,19 +104,25 @@ export class Battle extends Phaser.Scene {
 
   init(data: BattleInit): void {
     this.s = data.state ?? this.debugState();
+    this.resumed = data.resumed ?? false;
     this.current = "INTRO_LINE";
   }
 
   private debugState(): BattleState {
     const d = debug();
-    return { ...createState(d.run ?? 1), locksOpen: d.locks ?? 0 };
+    const carry = {
+      mode: d.ex ? ("explus" as const) : ("normal" as const),
+      wrongTotal: 0,
+      soulBreaks: 0,
+    };
+    return { ...createState(d.run ?? 1, 0, carry), locksOpen: d.locks ?? 0 };
   }
 
   create(): void {
     this.cameras.main.fadeIn(300);
     this.add.image(320, 240, "battle_bg").setAlpha(0.35);
     this.add.rectangle(0, 396, 640, 84, 0x000000).setOrigin(0);
-    this.boss = new BossView(this);
+    this.boss = new BossView(this, { maxHp: bossMaxHp(this.s.mode), patched: this.s.run === 2 });
     this.globe = new SnowGlobe(this);
     this.globe.setOpen(this.s.locksOpen);
     this.dialogue = new DialogueBox(this);
@@ -127,8 +149,9 @@ export class Battle extends Phaser.Scene {
       },
     });
     this.seen = loadSeen(this.storage(), SEEN_STORAGE_KEY);
-    onKeys(this, (k) => {
-      this.routeKey(k);
+    this.pause = new PauseOverlay(this);
+    onKeys(this, (k, e) => {
+      this.routeKey(k, e.key === "Escape");
     });
     this.refreshSpareHint();
     playMusic(this, this.s.run === 1 ? "music_run1" : "music_run2");
@@ -147,9 +170,29 @@ export class Battle extends Phaser.Scene {
     }
   }
 
-  private routeKey(k: Key): void {
+  /** P always pauses; Esc pauses only when no menu used it as "back". */
+  private routeKey(k: Key, escape: boolean): void {
+    if (this.pause.active) {
+      if (k === "pause" || k === "confirm" || escape) this.pause.toggle();
+      return;
+    }
+    if (k === "pause") {
+      this.pause.toggle();
+      return;
+    }
     const handlers = [this.mathLock, this.fightBar, this.choices, this.buttons, this.dialogue];
-    for (const h of handlers) if (h.handleKey(k)) return;
+    if (handlers.some((h) => h.handleKey(k))) return;
+    if (escape) this.pause.toggle();
+  }
+
+  private persist(save: BattleState | null): void {
+    writeSave(this.storage(), SAVE_STORAGE_KEY, save);
+  }
+
+  private introLines(): readonly Line[] {
+    if (this.resumed) return SCRIPT.continued;
+    if (this.s.run === 2) return SCRIPT.run2Intro;
+    return this.s.mode === "explus" ? SCRIPT.exPlusIntro : SCRIPT.intro;
   }
 
   private fire(event: BattleEvent): void {
@@ -164,8 +207,9 @@ export class Battle extends Phaser.Scene {
   }
 
   private readonly handlers: Record<BattleStateName, () => Promise<void> | void> = {
-    INTRO_LINE: () => this.sayThen(this.s.run === 1 ? SCRIPT.intro : SCRIPT.run2Intro),
+    INTRO_LINE: () => this.sayThen(this.introLines()),
     MENU: () => {
+      this.persist(this.s);
       this.showFlavor();
     },
     FIGHT_BAR: () => this.fight(),
@@ -410,7 +454,11 @@ export class Battle extends Phaser.Scene {
   private async spare(): Promise<void> {
     await this.dialogue.say(SCRIPT.spare);
     this.cameras.main.fadeOut(600, 255, 255, 255);
-    this.cameras.main.once("camerafadeoutcomplete", () => this.scene.start("Ending"));
+    this.persist(null);
+    writeFlag(this.storage(), CLEARED_STORAGE_KEY);
+    this.cameras.main.once("camerafadeoutcomplete", () =>
+      this.scene.start("Ending", { state: this.s }),
+    );
   }
 
   private bossDown(): void {

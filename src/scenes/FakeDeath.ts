@@ -44,6 +44,7 @@ export class FakeDeath extends Phaser.Scene {
     await this.wait(600);
     await this.dialogue.say(SCRIPT.fakeDeath);
     await this.crumble();
+    await this.musicBox();
     await this.dialogue.say(SCRIPT.fakeDeathSanta);
     if (this.s.deaths >= 1) await this.dialogue.say(SCRIPT.santaHint);
     this.dialogue.clear();
@@ -68,6 +69,14 @@ export class FakeDeath extends Phaser.Scene {
     return this.wait(1600).then(() => {
       dust.stop();
     });
+  }
+
+  /** Design: silence, then a few soft music-box notes. */
+  private async musicBox(): Promise<void> {
+    this.dialogue.clear();
+    await this.wait(900);
+    sfx(this, "music_box");
+    await this.wait(3200);
   }
 
   private showResurrect(): void {

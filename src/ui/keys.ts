@@ -2,7 +2,16 @@ import type Phaser from "phaser";
 
 /** Normalised key names used by every handler. */
 export type Key =
-  "left" | "right" | "up" | "down" | "confirm" | "back" | "backspace" | `digit${number}` | "other";
+  | "left"
+  | "right"
+  | "up"
+  | "down"
+  | "confirm"
+  | "back"
+  | "backspace"
+  | "pause"
+  | `digit${number}`
+  | "other";
 
 const MAP: Readonly<Record<string, Key>> = {
   ArrowLeft: "left",
@@ -17,6 +26,8 @@ const MAP: Readonly<Record<string, Key>> = {
   Shift: "back",
   Escape: "back",
   Backspace: "backspace",
+  p: "pause",
+  P: "pause",
 };
 
 export function toKey(e: KeyboardEvent): Key {
