@@ -1,6 +1,6 @@
 import Phaser from "phaser";
 import { CLEARED_STORAGE_KEY, SAVE_STORAGE_KEY, TITLE_MENU } from "../config";
-import { loadFlag, loadSave, writeSave, type KeyValue } from "../logic/save";
+import { browserStorage, loadFlag, loadSave, writeSave } from "../logic/save";
 import { exPlusState } from "../logic/state";
 import { onKeys, type Key } from "../ui/keys";
 import { FONT_UI, FONT_TEXT, HEX, textStyle } from "../ui/theme";
@@ -8,14 +8,6 @@ import { FONT_UI, FONT_TEXT, HEX, textStyle } from "../ui/theme";
 interface Option {
   readonly label: string;
   readonly start: () => void;
-}
-
-function storage(): KeyValue | undefined {
-  try {
-    return window.localStorage;
-  } catch {
-    return undefined;
-  }
 }
 
 /** Title: CONTINUE (if there is a save) and NEW GAME (EX+ once she has beaten the game). */
@@ -44,9 +36,9 @@ export class Title extends Phaser.Scene {
     this.options = this.buildOptions();
     this.drawMenu();
     this.add
-      .text(320, 455, "Z = confirm · X = back · arrows = move · P = pause", {
+      .text(320, 458, TITLE_MENU.hint, {
         fontFamily: FONT_TEXT,
-        fontSize: "16px",
+        fontSize: "14px",
         color: "#aaaaaa",
       })
       .setOrigin(0.5);
@@ -56,7 +48,7 @@ export class Title extends Phaser.Scene {
   }
 
   private buildOptions(): Option[] {
-    const store = storage();
+    const store = browserStorage();
     const save = loadSave(store, SAVE_STORAGE_KEY);
     const cleared = loadFlag(store, CLEARED_STORAGE_KEY);
     const options: Option[] = [];
@@ -67,26 +59,32 @@ export class Title extends Phaser.Scene {
           this.go("Battle", { state: save, resumed: true });
         },
       });
+    const fresh = (): void => {
+      writeSave(store, SAVE_STORAGE_KEY, null);
+    };
     options.push({
-      label: cleared ? TITLE_MENU.newGameExPlus : TITLE_MENU.newGame,
+      label: TITLE_MENU.newGame,
       start: () => {
-        writeSave(store, SAVE_STORAGE_KEY, null);
-        if (cleared) this.go("Battle", { state: exPlusState() });
-        else this.go("Intro");
+        fresh();
+        this.go("Intro");
       },
     });
     if (cleared) {
-      this.add
-        .text(320, 160, TITLE_MENU.exPlusBadge, textStyle(12, HEX.yellow, FONT_UI))
-        .setOrigin(0.5);
+      options.push({
+        label: TITLE_MENU.newGameExPlus,
+        start: () => {
+          fresh();
+          this.go("Battle", { state: exPlusState() });
+        },
+      });
     }
     return options;
   }
 
   private drawMenu(): void {
-    const top = 400 - (this.options.length - 1) * 18;
+    const top = 398 - (this.options.length - 1) * 16;
     this.labels = this.options.map((o, i) =>
-      this.add.text(320, top + i * 36, o.label, textStyle(16, HEX.white, FONT_UI)).setOrigin(0.5),
+      this.add.text(320, top + i * 32, o.label, textStyle(16, HEX.white, FONT_UI)).setOrigin(0.5),
     );
     this.highlight();
   }

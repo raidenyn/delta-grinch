@@ -463,7 +463,7 @@ export const TITLE_MENU = {
   continue: "CONTINUE",
   newGame: "NEW GAME",
   newGameExPlus: "NEW GAME (EX+)",
-  exPlusBadge: "EX+ UNLOCKED",
+  hint: "Z = confirm · X = back · arrows = move · P = pause · M = mute · F = fullscreen",
 } as const;
 
 /** "Naughty/Nice report card" shown after THE END. */
@@ -476,8 +476,7 @@ export const REPORT = {
   perfect: "PERFECT! 6/6 with zero mistakes. Santa adds you to the SUPER-NICE list!",
   nice: "Verdict: NICE. Santa is very proud. The Grinch is... also a little proud.",
   chaotic: "Verdict: NICE (with a sprinkle of chaos). The gifts are safe anyway!",
-  again: "Z: play again",
-  againExPlus: "Z: play again in EX+ mode",
+  again: "Z: play again in EX+ mode",
 } as const;
 
 /** localStorage key for the saved battle (Continue after a reload). */

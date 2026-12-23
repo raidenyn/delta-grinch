@@ -20,8 +20,8 @@ export class PauseOverlay {
   private pause(): void {
     const s = this.scene;
     const bg = s.add.rectangle(0, 0, 640, 480, 0x000000, 0.7).setOrigin(0);
-    const title = s.add.text(320, 200, PAUSE_TEXT.title, textStyle(28, HEX.white, FONT_UI));
-    const hint = s.add.text(320, 260, PAUSE_TEXT.hint, textStyle(18, HEX.gray));
+    const title = s.add.text(320, 175, PAUSE_TEXT.title, textStyle(28, HEX.white, FONT_UI));
+    const hint = s.add.text(320, 220, PAUSE_TEXT.hint, textStyle(18, HEX.gray));
     title.setOrigin(0.5);
     hint.setOrigin(0.5);
     this.layer = s.add.container(0, 0, [bg, title, hint]).setDepth(1000);

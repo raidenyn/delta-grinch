@@ -7,6 +7,14 @@ import { DialogueBox } from "../ui/DialogueBox";
 import { onKeys, type Key } from "../ui/keys";
 import { COLORS, FONT_UI, HEX, LAYOUT, textStyle } from "../ui/theme";
 
+/** Manifest box: line height shrinks for long gift lists so the gold button stays on screen. */
+const MANIFEST_BOX = { x: 40, y: 40, maxH: 330 } as const;
+
+function manifestLayout(lines: number): { lineH: number; boxH: number } {
+  const lineH = Math.min(36, Math.floor((MANIFEST_BOX.maxH - 30) / Math.max(lines, 1)));
+  return { lineH, boxH: lineH * lines + 30 };
+}
+
 /** Spare → heart grows three sizes → globe shatters → manifest → emergency drop → end card. */
 export class Ending extends Phaser.Scene {
   private dialogue!: DialogueBox;
@@ -61,7 +69,7 @@ export class Ending extends Phaser.Scene {
     this.endCard();
     await this.waitConfirm(this.prompt("Z: continue"));
     this.report();
-    await this.waitConfirm(this.prompt(REPORT.againExPlus));
+    await this.waitConfirm(this.prompt(REPORT.again));
     this.playAgain();
   }
 
@@ -130,10 +138,11 @@ export class Ending extends Phaser.Scene {
   private async manifest(): Promise<void> {
     sfx(this, "stamp");
     this.cameras.main.shake(150, 0.01);
+    const { lineH, boxH } = manifestLayout(MANIFEST.length);
     const g = this.add.graphics();
-    g.lineStyle(4, COLORS.green).strokeRect(40, 40, 560, 36 * MANIFEST.length + 30);
+    g.lineStyle(4, COLORS.green).strokeRect(MANIFEST_BOX.x, MANIFEST_BOX.y, 560, boxH);
     for (const [i, line] of MANIFEST.entries()) {
-      await this.typeLine(60, 62 + i * 36, line);
+      await this.typeLine(60, MANIFEST_BOX.y + 22 + i * lineH, line);
     }
     await this.wait(300);
     const stamp = this.add

@@ -54,7 +54,7 @@ import { ButtonBar, type ButtonName } from "../ui/ButtonBar";
 import { ChoiceList } from "../ui/ChoiceList";
 import { DialogueBox } from "../ui/DialogueBox";
 import { HpBar } from "../ui/HpBar";
-import { onKeys, type Key } from "../ui/keys";
+import { isEscape, onKeys, type Key } from "../ui/keys";
 import { MathLock } from "../ui/MathLock";
 import { PauseOverlay } from "../ui/PauseOverlay";
 import { SnowGlobe } from "../ui/SnowGlobe";
@@ -151,7 +151,7 @@ export class Battle extends Phaser.Scene {
     this.seen = loadSeen(this.storage(), SEEN_STORAGE_KEY);
     this.pause = new PauseOverlay(this);
     onKeys(this, (k, e) => {
-      this.routeKey(k, e.key === "Escape");
+      this.routeKey(k, isEscape(e));
     });
     this.refreshSpareHint();
     playMusic(this, this.s.run === 1 ? "music_run1" : "music_run2");
@@ -384,6 +384,7 @@ export class Battle extends Phaser.Scene {
     await this.dialogue.morph(LAYOUT.box);
     await this.dialogue.say(SCRIPT.soulBreak);
     this.s = revivePlayer(this.s);
+    this.persist(this.s);
     this.hp.set(this.s.playerHp);
     this.globe.setOpen(this.s.locksOpen);
     this.refreshSpareHint();

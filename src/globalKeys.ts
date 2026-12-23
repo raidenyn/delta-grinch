@@ -4,8 +4,9 @@ import type Phaser from "phaser";
 export function installGlobalKeys(game: Phaser.Game): void {
   window.addEventListener("keydown", (e) => {
     if (e.repeat) return;
-    if (e.key === "m" || e.key === "M") game.sound.mute = !game.sound.mute;
-    if (e.key === "f" || e.key === "F") toggleFullscreen(game);
+    // e.code: physical key, so M/F work with any keyboard layout.
+    if (e.code === "KeyM") game.sound.mute = !game.sound.mute;
+    if (e.code === "KeyF") toggleFullscreen(game);
   });
 }
 

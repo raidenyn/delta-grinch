@@ -1,10 +1,14 @@
 import Phaser from "phaser";
 import { fadeOutMusic, sfx } from "../audio";
-import { SCRIPT } from "../config";
+import { SAVE_STORAGE_KEY, SCRIPT } from "../config";
+import { browserStorage, writeSave } from "../logic/save";
 import { createState, resurrect, type BattleState } from "../logic/state";
 import { DialogueBox } from "../ui/DialogueBox";
 import { onKeys, type Key } from "../ui/keys";
 import { FONT_UI, HEX, LAYOUT, textStyle } from "../ui/theme";
+
+/** Length of music_box.wav (3.6 s) plus a breath, so Santa doesn't talk over the last note. */
+const MUSIC_BOX_MS = 3800;
 
 /** Silence, he crumbles into dust, Santa is unimpressed, a lone [RESURRECT] button. */
 export class FakeDeath extends Phaser.Scene {
@@ -24,6 +28,8 @@ export class FakeDeath extends Phaser.Scene {
 
   create(): void {
     fadeOutMusic(this, 0);
+    // A reload from here continues in Run 2, as if [RESURRECT] was pressed.
+    writeSave(browserStorage(), SAVE_STORAGE_KEY, resurrect(this.s));
     const { x, y } = LAYOUT.boss;
     this.boss = this.add.image(x, y, "boss_ex_idle", 0);
     this.add.sprite(LAYOUT.globe.x, LAYOUT.globe.y, "globe_santa", 0);
@@ -76,7 +82,7 @@ export class FakeDeath extends Phaser.Scene {
     this.dialogue.clear();
     await this.wait(900);
     sfx(this, "music_box");
-    await this.wait(3200);
+    await this.wait(MUSIC_BOX_MS);
   }
 
   private showResurrect(): void {

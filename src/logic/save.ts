@@ -87,3 +87,12 @@ export function writeFlag(store: KeyValue | undefined, key: string): void {
     // ignore, see writeSave
   }
 }
+
+/** window.localStorage, or undefined where it is blocked (private mode, sandboxed frame, tests). */
+export function browserStorage(): KeyValue | undefined {
+  try {
+    return typeof window === "undefined" ? undefined : window.localStorage;
+  } catch {
+    return undefined;
+  }
+}
