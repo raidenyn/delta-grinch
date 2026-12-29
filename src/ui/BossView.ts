@@ -1,17 +1,30 @@
 import Phaser from "phaser";
 import { sfx } from "../audio";
-import { BOSS } from "../config";
 import { COLORS, FONT_UI, HEX, LAYOUT, textStyle } from "./theme";
 
 type Step = Omit<Phaser.Types.Tweens.TweenBuilderConfig, "targets">;
+
+export interface BossLook {
+  readonly maxHp: number;
+  /** After [RESURRECT]: one extra crooked strip of tape and a slightly faded tint. */
+  readonly patched: boolean;
+}
+
+/** Packing-tape strip relative to the sprite centre (design: "one extra crooked strip"). */
+const TAPE = { dx: -6, dy: 4, w: 78, h: 13, angle: -28, color: 0xc9a066, edge: 0x8a6a3a } as const;
+const PATCHED_TINT = 0xe8e4d2;
 
 /** The boss sprite: idle breathing + bob, hit reactions, damage numbers, HP bar. */
 export class BossView {
   readonly sprite: Phaser.GameObjects.Sprite;
   private readonly hpBar: Phaser.GameObjects.Graphics;
   private move: Phaser.Tweens.TweenChain | null = null;
+  private readonly baseTint: number | null;
 
-  constructor(private readonly scene: Phaser.Scene) {
+  constructor(
+    private readonly scene: Phaser.Scene,
+    private readonly look: BossLook,
+  ) {
     const { x, y } = LAYOUT.boss;
     if (!scene.anims.exists("boss_idle")) {
       scene.anims.create({
@@ -31,6 +44,41 @@ export class BossView {
       ease: "Sine.inOut",
     });
     this.hpBar = scene.add.graphics().setVisible(false);
+    this.baseTint = look.patched ? PATCHED_TINT : null;
+    this.restoreTint();
+    if (look.patched) this.addTape();
+  }
+
+  private restoreTint(): void {
+    if (this.baseTint === null) this.sprite.clearTint();
+    else this.sprite.setTint(this.baseTint);
+  }
+
+  /** A crooked strip of packing tape that follows the sprite (bob, swings, lunges). */
+  private addTape(): void {
+    const tape = this.scene.add
+      .rectangle(0, 0, TAPE.w, TAPE.h, TAPE.color, 0.95)
+      .setStrokeStyle(1, TAPE.edge);
+    const sync = (): void => {
+      const s = this.sprite;
+      const rad = Phaser.Math.DegToRad(s.angle);
+      const ox = TAPE.dx * s.scaleX;
+      const oy = TAPE.dy * s.scaleY;
+      tape
+        .setPosition(
+          s.x + ox * Math.cos(rad) - oy * Math.sin(rad),
+          s.y + ox * Math.sin(rad) + oy * Math.cos(rad),
+        )
+        .setAngle(TAPE.angle + s.angle)
+        .setScale(s.scaleX, s.scaleY)
+        .setAlpha(s.alpha)
+        .setVisible(s.visible);
+    };
+    sync();
+    this.scene.events.on(Phaser.Scenes.Events.POST_UPDATE, sync);
+    this.scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.scene.events.off(Phaser.Scenes.Events.POST_UPDATE, sync);
+    });
   }
 
   /** Big attack: lean back with red eyes, lunge at the box with afterimages, recover. */
@@ -55,7 +103,7 @@ export class BossView {
           { angle: 0, scaleX: 1, scaleY: 1, x, duration: 320, delay: 120, ease: "Sine.inOut" },
         ],
         () => {
-          this.sprite.clearTint();
+          this.restoreTint();
           resolve();
         },
       );
@@ -124,7 +172,9 @@ export class BossView {
   /** Shake + white flash + damage number + HP bar drain. */
   hit(damage: number, crit: boolean, hpBefore: number, hpAfter: number): Promise<void> {
     this.sprite.setTintFill(COLORS.white);
-    this.scene.time.delayedCall(80, () => this.sprite.clearTint());
+    this.scene.time.delayedCall(80, () => {
+      this.restoreTint();
+    });
     this.scene.tweens.add({
       targets: this.sprite,
       x: this.sprite.x + 6,
@@ -164,7 +214,7 @@ export class BossView {
     const x0 = LAYOUT.boss.x - w / 2;
     const draw = (hp: number): void => {
       this.hpBar.clear().fillStyle(0x404040).fillRect(x0, 20, w, 10);
-      this.hpBar.fillStyle(COLORS.green).fillRect(x0, 20, (w * hp) / BOSS.maxHp, 10);
+      this.hpBar.fillStyle(COLORS.green).fillRect(x0, 20, (w * hp) / this.look.maxHp, 10);
     };
     this.hpBar.setVisible(true);
     const v = { hp: from };

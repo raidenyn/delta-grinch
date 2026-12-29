@@ -68,3 +68,12 @@ describe("turnWaveTier (FIGHT path gets harder)", () => {
     expect(turnWaveTier({ run: 2, hits: 4 })).toBe(3);
   });
 });
+
+describe("EX+ tiers", () => {
+  it("reaches T4 from lock 3 when she doesn't fight", () => {
+    const ex = { mode: "explus" as const, foughtBeforeLock: false, wrongOnLock: 0 };
+    expect(tierFor(0, ex)).toBe(2);
+    expect(tierFor(2, ex)).toBe(4);
+    expect(tierFor(2, calm)).toBe(3);
+  });
+});

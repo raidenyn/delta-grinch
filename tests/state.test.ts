@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BOSS, PLAYER } from "../src/config";
+import { BOSS, EX_PLUS, PLAYER } from "../src/config";
 import {
   applyFightHit,
   createState,
@@ -49,7 +49,7 @@ describe("player HP", () => {
   it("never drops below 0; reviving restarts the fight with all locks shut", () => {
     const s = damagePlayer({ ...createState(2), locksOpen: 4, wrongOnLock: 1, deaths: 1 }, 99);
     expect(s.playerHp).toBe(0);
-    expect(revivePlayer(s)).toEqual({ ...createState(2), deaths: 1 });
+    expect(revivePlayer(s)).toEqual({ ...createState(2), deaths: 1, soulBreaks: 1 });
   });
 
   it("items heal up to max and are used once", () => {
@@ -74,5 +74,26 @@ describe("locks", () => {
     expect(s.playerHp).toBe(PLAYER.maxHp - 4);
     expect(s.wrongOnLock).toBe(1);
     expect(s.locksOpen).toBe(0);
+  });
+});
+
+describe("report stats and EX+", () => {
+  it("wrong answers and soul breaks survive fake deaths and restarts", () => {
+    let s = lockFailed(lockFailed(createState(1), 5), 5);
+    s = revivePlayer(damagePlayer(s, 99));
+    s = resurrect(s);
+    expect(s.wrongTotal).toBe(2);
+    expect(s.soulBreaks).toBe(1);
+    expect(s.deaths).toBe(1);
+  });
+
+  it("EX+ boss has more HP and takes one more hit, and EX+ is kept after resurrect", () => {
+    let s = createState(1, 0, { mode: "explus", wrongTotal: 0, soulBreaks: 0 });
+    expect(s.bossHp).toBe(EX_PLUS.bossMaxHp);
+    for (let i = 0; i < BOSS.hitsToKill; i++) s = applyFightHit(s, false);
+    expect(s.bossHp).toBeGreaterThan(0);
+    s = applyFightHit(s, false);
+    expect(s.bossHp).toBe(0);
+    expect(resurrect(s).mode).toBe("explus");
   });
 });
