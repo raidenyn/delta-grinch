@@ -466,6 +466,18 @@ export const TITLE_MENU = {
   hint: "Z = confirm · X = back · arrows = move · P = pause · M = mute · F = fullscreen",
 } as const;
 
+/** Pixel-art photo of the real gifts under the tree at home (public/assets/img/home_tree.png, 104×192, 2×). */
+export const HOME_PHOTO = {
+  title: "MEANWHILE, IN BANGKOK...",
+  lines: [
+    `Your REAL gifts are under the tree at home, waiting for you, ${PLAYER_NAME}!`,
+    "(Santa counted them twice. They're all there.)",
+    "But one small gift flew here with you...",
+  ],
+  /** Centre of the text column right of the photo. */
+  textX: 438,
+} as const;
+
 /**
  * Pixel-art photo of the real hiding place, shown after the riddle (public/assets/img/gift_spot.png,
  * 208×176, drawn at 2×). `gift` is the box's rectangle in image pixels, highlighted on screen.

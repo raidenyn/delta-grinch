@@ -4,6 +4,7 @@ import {
   END_CARD,
   GIFT_PHOTO,
   GIFT_SPOT,
+  HOME_PHOTO,
   LOCK_COUNT,
   MANIFEST,
   PLAYER_NAME,
@@ -72,6 +73,8 @@ export class Ending extends Phaser.Scene {
     await this.wait(700);
     this.children.removeAll(true);
     await this.manifest();
+    await this.waitConfirm(this.prompt("Z: continue"));
+    await this.homeTree();
     await this.waitConfirm(this.goldButton());
     await this.riddle();
     await this.waitConfirm(this.prompt("Z: continue"));
@@ -178,12 +181,7 @@ export class Ending extends Phaser.Scene {
 
   private goldButton(): Phaser.GameObjects.Text {
     const b = this.add
-      .text(
-        320,
-        36 * MANIFEST.length + 110,
-        "[CLAIM EMERGENCY DROP]",
-        textStyle(16, "#ffd700", FONT_UI),
-      )
+      .text(HOME_PHOTO.textX, 405, "[CLAIM EMERGENCY DROP]", textStyle(16, "#ffd700", FONT_UI))
       .setOrigin(0.5);
     this.tweens.add({ targets: b, scale: 1.06, duration: 500, yoyo: true, repeat: -1 });
     return b;
@@ -202,6 +200,37 @@ export class Ending extends Phaser.Scene {
         .setAlpha(0);
       await this.tweenP({ targets: t, alpha: 1, duration: 500 });
       await this.wait(500);
+    }
+  }
+
+  /** The real gifts under the tree at home in Bangkok (pixel art), waiting for her. */
+  private async homeTree(): Promise<void> {
+    sfx(this, "menu_select");
+    this.children.removeAll(true);
+    const img = this.add.image(140, 240, "home_tree").setScale(2).setAlpha(0);
+    this.add
+      .graphics()
+      .lineStyle(4, COLORS.white)
+      .strokeRect(
+        img.x - img.displayWidth / 2 - 4,
+        img.y - img.displayHeight / 2 - 4,
+        img.displayWidth + 8,
+        img.displayHeight + 8,
+      );
+    await this.tweenP({ targets: img, alpha: 1, duration: 600 });
+    const x = HOME_PHOTO.textX;
+    this.add.text(x, 70, HOME_PHOTO.title, textStyle(14, "#ffd700", FONT_UI)).setOrigin(0.5);
+    let y = 120;
+    for (const line of HOME_PHOTO.lines) {
+      const t = this.add
+        .text(x, y, line, textStyle(20))
+        .setOrigin(0.5, 0)
+        .setWordWrapWidth(330)
+        .setAlign("center")
+        .setAlpha(0);
+      await this.tweenP({ targets: t, alpha: 1, duration: 400 });
+      await this.wait(350);
+      y += t.height + 22;
     }
   }
 
