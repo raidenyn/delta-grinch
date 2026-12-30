@@ -14,6 +14,7 @@ const SHEETS: readonly [string, number, number][] = [
 
 const IMAGES = [
   "title_logo",
+  "gift_spot",
   "battle_bg",
   "boss_cloak",
   "globe_broken",

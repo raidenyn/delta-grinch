@@ -1,6 +1,15 @@
 import Phaser from "phaser";
 import { playMusic, sfx } from "../audio";
-import { END_CARD, GIFT_SPOT, LOCK_COUNT, MANIFEST, PLAYER_NAME, REPORT, RIDDLES } from "../config";
+import {
+  END_CARD,
+  GIFT_PHOTO,
+  GIFT_SPOT,
+  LOCK_COUNT,
+  MANIFEST,
+  PLAYER_NAME,
+  REPORT,
+  RIDDLES,
+} from "../config";
 import { reportCard } from "../logic/report";
 import { createState, exPlusState, type BattleState } from "../logic/state";
 import { DialogueBox } from "../ui/DialogueBox";
@@ -65,6 +74,8 @@ export class Ending extends Phaser.Scene {
     await this.manifest();
     await this.waitConfirm(this.goldButton());
     await this.riddle();
+    await this.waitConfirm(this.prompt("Z: continue"));
+    await this.giftPhoto();
     await this.waitConfirm(this.prompt("Z: continue"));
     this.endCard();
     await this.waitConfirm(this.prompt("Z: continue"));
@@ -192,6 +203,34 @@ export class Ending extends Phaser.Scene {
       await this.tweenP({ targets: t, alpha: 1, duration: 500 });
       await this.wait(500);
     }
+  }
+
+  /** The real hiding place as pixel art, with the gift box framed and blinking. */
+  private async giftPhoto(): Promise<void> {
+    sfx(this, "menu_select");
+    this.children.removeAll(true);
+    const scale = 2;
+    const img = this.add.image(320, 228, "gift_spot").setScale(scale).setAlpha(0);
+    const left = img.x - img.displayWidth / 2;
+    const top = img.y - img.displayHeight / 2;
+    this.add
+      .graphics()
+      .lineStyle(4, COLORS.white)
+      .strokeRect(left - 4, top - 4, img.displayWidth + 8, img.displayHeight + 8);
+    this.add.text(320, 26, GIFT_PHOTO.title, textStyle(14, "#ffd700", FONT_UI)).setOrigin(0.5);
+    await this.tweenP({ targets: img, alpha: 1, duration: 600 });
+    const { x, y, w, h } = GIFT_PHOTO.gift;
+    const box = this.add
+      .rectangle(
+        left + (x + w / 2) * scale,
+        top + (y + h / 2) * scale,
+        w * scale + 8,
+        h * scale + 8,
+      )
+      .setStrokeStyle(3, COLORS.yellow);
+    sfx(this, "heart_grow");
+    this.tweens.add({ targets: box, alpha: 0.2, duration: 450, yoyo: true, repeat: -1 });
+    this.add.text(320, 422, GIFT_PHOTO.caption, textStyle(20)).setOrigin(0.5);
   }
 
   private endCard(): void {
