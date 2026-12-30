@@ -4,7 +4,7 @@ import type { ActId, GiftSpot, ItemId, Line, Question, QuizTier, WaveTier } from
 export const DEBUG_ALLOWED = true;
 
 /** Where the emergency-drop gift is hidden. Edit this one word at the hotel. */
-export const GIFT_SPOT: GiftSpot = "suitcase";
+export const GIFT_SPOT: GiftSpot = "wardrobe";
 
 export const PLAYER = { maxHp: 20, invulnMs: 1000, speed: 120 } as const;
 
@@ -423,10 +423,10 @@ export const RIDDLES: Readonly<Record<GiftSpot, readonly string[]>> = {
     "what the Grinch left under me.",
   ],
   wardrobe: [
-    "I'm tall and full of hangers,",
+    "I'm tall and wooden, full of hangers,",
     "I keep your clothes from dust and dangers.",
-    "Open my doors and look down low,",
-    "a box is waiting, row by row.",
+    "Slide my door and raise your eyes:",
+    "a box of stars is my surprise!",
   ],
   underbed: [
     "I'm dark and low and flat and wide,",
@@ -464,6 +464,16 @@ export const TITLE_MENU = {
   newGame: "NEW GAME",
   newGameExPlus: "NEW GAME (EX+)",
   hint: "Z = confirm · X = back · arrows = move · P = pause · M = mute · F = fullscreen",
+} as const;
+
+/**
+ * Pixel-art photo of the real hiding place, shown after the riddle (public/assets/img/gift_spot.png,
+ * 208×176, drawn at 2×). `gift` is the box's rectangle in image pixels, highlighted on screen.
+ */
+export const GIFT_PHOTO = {
+  title: "EMERGENCY DROP: PHOTO EVIDENCE",
+  caption: "Something starry is hiding on the shelf...",
+  gift: { x: 80, y: 72, w: 26, h: 38 },
 } as const;
 
 /** "Naughty/Nice report card" shown after THE END. */
